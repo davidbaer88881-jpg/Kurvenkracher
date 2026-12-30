@@ -5,7 +5,7 @@
 //  local = zwei Tabs im selben Browser (zum Ausprobieren)
 export const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 export const MQTTJS = 'https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js';
-const RELAYS = () => window.__RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const RELAYS = () => window.__RELAYS || ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const parse = b => { try { return obj(JSON.parse(b.toString())); } catch { return {}; } };
 // Verbindet mit allen Vermittlern; onMsg(topic, daten, nr), onUp(nr)
 async function relays(subs, onMsg, onUp) {
@@ -49,7 +49,7 @@ export async function hostNet() {
         peer.on('connection', c => { c.on('open', () => conns.set(c.peer, c)); c.on('data', d => got(obj(d), 'direkt')); c.on('close', () => conns.delete(c.peer)); c.on('error', () => conns.delete(c.peer)); });
       }; start(); } catch {} })();
     if (!await timeout(ready, 15000)) return { kind: 'none', pads, send() {} };
-    return { kind: 'peer', code, pads, via, send(state) {
+    return { kind: 'peer', code, pads, via, relays: () => cs.map((c, i) => (i + 1) + (c.connected ? ' da' : ' nicht da')), send(state) {
       for (const [k, c] of conns) if (c.open) { try { c.send(state); } catch { conns.delete(k); } }
       const now = performance.now(), used = new Set([...via].filter(([id]) => { const p = pads.get(id); if (p && now - p.seen > 60000) { pads.delete(id); via.delete(id); } return p && now - p.seen < 6000; }).map(([, w]) => w)), hb = now - beat > 700; if (hb) beat = now;
       cs.forEach((c, nr) => { if (c.connected && (hb || used.has(nr))) c.publish(base + '/h', JSON.stringify(state), { qos: 0 }); });

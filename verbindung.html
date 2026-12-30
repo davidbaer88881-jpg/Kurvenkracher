@@ -4,5 +4,5 @@ import { hostNet, padNet } from './net.js';
 const o = document.getElementById('o'), only = new URLSearchParams(location.search).get('nur'); if (only === 'vermittelt') window.__PEER = { host: '127.0.0.1', port: 9 };
 const h = await hostNet(); setInterval(() => h.send({ ph: 'lobby', fb: {} }), 90); const P = [];
 for (let i = 1; i <= 4; i++) { const p = { i, got: 0, l: '' }; P.push(p); padNet(h.code, () => p.got++, l => p.l = l).then(n => { p.n = n; setInterval(() => n.send({ pid: 'test' + i, x: Math.random() }), 50); }); }
-setInterval(() => { o.textContent = 'Bildschirm: ' + (h.kind === 'peer' ? 'bereit, Code ' + h.code : 'keine Verbindung') + '\n' + P.map(p => { const q = h.pads.get('test' + p.i); return `Handy ${p.i}: ${q && p.got ? 'verbunden, ' + (p.n?.way() || '') + ', Laufzeit ' + Math.max(0, Date.now() - q.t) + ' ms' : 'noch nicht (' + p.l + ')'}`; }).join('\n'); }, 500);
+setInterval(() => { o.textContent = 'Bildschirm: ' + (h.kind === 'peer' ? 'bereit, Code ' + h.code : 'keine Verbindung') + (h.relays ? '\nVermittler: ' + h.relays().join(', ') : '') + '\n' + P.map(p => { const q = h.pads.get('test' + p.i); return `Handy ${p.i}: ${q && p.got ? 'verbunden, ' + (p.n?.way() || '') + ', Laufzeit ' + Math.max(0, Date.now() - q.t) + ' ms' : 'noch nicht (' + p.l + ')'}`; }).join('\n'); }, 500);
 </script></body></html>
