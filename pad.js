@@ -1,0 +1,48 @@
+import { CHARS, ITEMS, SLOT } from './data.js';
+import { padNet, mode } from './net.js';
+const $ = (s, r = document) => r.querySelector(s), store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+// Steuerung: links lenken (schieben), rechts Knöpfe. Wird vom Handy-Controller UND vom Solo-Modus benutzt.
+export function controls(root) {
+  root.innerHTML = `<div class="steer" aria-label="Lenken"><div class="lane"><i></i></div><b class="knob"></b><span>Schieben zum Lenken</span></div>
+  <div class="btns"><button class="b item" data-k="item" aria-label="Item"><span class="ic"></span><em>Item</em></button><button class="b brake" data-k="brake">Bremse</button><button class="b drift" data-k="drift">Drift</button><button class="b gas" data-k="gas">Gas</button></div>`;
+  const st = { x: 0, d: 0, b: 0, g: 0, n: 0 }, steer = $('.steer', root), knob = $('.knob', root); let sid = null, x0 = 0; const held = new Map();
+  const setX = v => { st.x = Math.round(Math.max(-1, Math.min(1, v)) * 100) / 100; knob.style.setProperty('--x', st.x); };
+  steer.addEventListener('pointerdown', e => { if (sid !== null) return; sid = e.pointerId; x0 = e.clientX; try { steer.setPointerCapture(sid); } catch {} steer.classList.add('on'); const r = steer.getBoundingClientRect(); knob.style.left = (e.clientX - r.left) + 'px'; knob.style.top = (e.clientY - r.top) + 'px'; });
+  steer.addEventListener('pointermove', e => { if (e.pointerId === sid) { const R = Math.min(74, steer.clientWidth * .36); setX((e.clientX - x0) / R); if (Math.abs(e.clientX - x0) > R) x0 = e.clientX - Math.sign(e.clientX - x0) * R; } });
+  const up = e => { if (e.pointerId === sid) { sid = null; setX(0); steer.classList.remove('on'); } }; steer.addEventListener('pointerup', up); steer.addEventListener('pointercancel', up);
+  const K = { drift: 'd', brake: 'b', gas: 'g' };
+  root.querySelectorAll('.b').forEach(b => { const k = b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); held.set(e.pointerId, k); b.classList.add('on'); if (k === 'item') st.n++; else st[K[k]] = 1; navigator.vibrate?.(12); }); const off = e => { if (held.get(e.pointerId) !== k) return; held.delete(e.pointerId); b.classList.remove('on'); if (K[k]) st[K[k]] = 0; }; for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, off); });
+  root.addEventListener('contextmenu', e => e.preventDefault()); root.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  let cur; return { st, setX, item(id, n) { const k = id + '|' + n; if (k === cur) return; cur = k; $('.ic', root).innerHTML = id === '?' ? '<u class="roll"></u>' : ITEMS[id] ? ITEMS[id].i : ''; $('.item em', root).textContent = id === '?' ? '…' : ITEMS[id] ? (n > 1 ? n + '×' : 'Einsetzen') : 'Leer'; $('.item', root).classList.toggle('full', !!ITEMS[id]); } };
+}
+export function startPad(app) {
+  const code0 = new URLSearchParams(location.search).get('r') || '', m = mode();
+  let ch = +(store.get('kk-char') ?? Math.random() * 8 | 0) || 0, pid = null; try { pid = sessionStorage.getItem('kk-pid'); if (!pid) sessionStorage.setItem('kk-pid', pid = Math.random().toString(36).slice(2, 9)); } catch { pid = Math.random().toString(36).slice(2, 9); }
+  app.className = 'pad';
+  app.innerHTML = `<div class="ptop"><b class="pdot"></b><span class="pst">Verbinde …</span><button class="full-btn" aria-label="Vollbild">Vollbild</button></div>
+  <form class="pcode" hidden><label for="kk-code">Code vom großen Bildschirm</label><input id="kk-code" maxlength="4" autocomplete="off" autocapitalize="characters" value=""><button>Verbinden</button><p class="perr"></p></form>
+  <div class="plob"><label for="kk-name">Dein Name</label><input id="kk-name" maxlength="10" autocomplete="off"><div class="pchars">${CHARS.map((c, i) => `<button data-c="${i}" style="--k:${c.kart}"><img src="img/c${i}.webp" alt=""><b>${c.n}</b><small>${c.a}</small></button>`).join('')}</div><div class="prow"><label class="tog"><input type="checkbox" id="kk-auto" checked><span>Gas automatisch</span></label><label class="tog tilt"><input type="checkbox" id="kk-tilt"><span>Durch Kippen lenken</span></label></div><button class="go">Rennen starten</button></div>
+  <div class="prace" hidden><div class="pinfo"><b class="ppos"></b><span class="plap"></span></div><div class="ctl"></div></div>`;
+  const nameI = $('#kk-name'), auto = $('#kk-auto'), tilt = $('#kk-tilt'), C = controls($('.ctl')); nameI.value = store.get('kk-name') || ''; auto.checked = store.get('kk-auto') !== '0';
+  let net = null, go = 0, my = null, lastHit = 0, link = '', phase = 'lobby';
+  const pick = i => { ch = i; store.set('kk-char', i); app.querySelectorAll('.pchars button').forEach((b, k) => b.classList.toggle('on', k === i)); }; pick(Math.min(7, ch));
+  app.querySelectorAll('.pchars button').forEach(b => b.onclick = () => pick(+b.dataset.c));
+  nameI.oninput = () => store.set('kk-name', nameI.value); auto.onchange = () => { store.set('kk-auto', auto.checked ? '1' : '0'); app.classList.toggle('auto', auto.checked); }; auto.onchange();
+  $('.go').onclick = () => { go++; navigator.vibrate?.(20); }; $('.full-btn').onclick = () => { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); };
+  if (m === 'room' || typeof DeviceOrientationEvent === 'undefined') $('.tilt').hidden = true;
+  let tiltOn = false; const onTilt = e => { if (!tiltOn || e.gamma == null) return; const a = screen.orientation?.angle ?? window.orientation ?? 0; const v = a === 90 ? e.beta : a === 270 || a === -90 ? -e.beta : e.gamma; C.setX(Math.abs(v) < 2.5 ? 0 : (v - Math.sign(v) * 2.5) / 24); };
+  tilt.onchange = async () => { tiltOn = tilt.checked; if (tiltOn) { try { if (DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0; addEventListener('deviceorientation', onTilt); } catch { tilt.checked = tiltOn = false; } } else C.setX(0); };
+  try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {}
+  const show = (t, ok) => { $('.pst').textContent = t; app.classList.toggle('ok', !!ok); };
+  function state(s, me) {
+    phase = s.ph || 'lobby'; const id = me; const f = (s.fb && (s.fb[pid] || s.fb[id])) || null; my = f;
+    const race = f && (phase === 'race' || phase === 'intro' || phase === 'count'); $('.plob').hidden = !!race; $('.prace').hidden = !race; app.classList.toggle('racing', !!race);
+    if (f) { app.style.setProperty('--me', SLOT[f.s] || '#fff'); show(phase === 'lobby' ? `Spieler ${f.s + 1} – du bist drin` : phase === 'res' ? `Platz ${f.p}` : `Spieler ${f.s + 1}`, 1); $('.ppos').textContent = f.f ? `Ziel: ${f.p}.` : `${f.p || '–'}.`; $('.plap').textContent = f.f ? 'Geschafft!' : phase === 'race' ? `Runde ${f.l}/${s.laps}` : 'Gleich geht’s los'; C.item(f.i || '', f.q || 0); if (f.h !== lastHit) { if (f.h > lastHit) navigator.vibrate?.([90, 40, 120]); lastHit = f.h; } } else if (link === 'da') show(phase === 'lobby' ? 'Warte auf einen freien Platz' : 'Rennen läuft – du bist beim nächsten dabei');
+    $('.go').textContent = phase === 'res' ? 'Weiter' : 'Rennen starten';
+  }
+  function onLink(l) { link = l; if (l === 'da') { $('.pcode').hidden = true; show('Verbunden', 1); } else show({ suche: 'Verbinde …', warte: m === 'room' ? 'Öffne das Spiel jetzt auf dem großen Bildschirm' : 'Bildschirm nicht gefunden, versuche es weiter …', nicht: 'Hier geht keine Verbindung. Du musst bei Claude angemeldet und zu dieser Seite eingeladen sein.', code: 'Diesen Code gibt es nicht' }[l] || l); if (l === 'code') { $('.pcode').hidden = false; $('.perr').textContent = 'Kein Spiel mit diesem Code. Prüfe die vier Buchstaben.'; } }
+  const connect = async c => { try { net = await padNet(c, state, onLink); } catch { show('Verbindung fehlgeschlagen. Lade die Seite neu.'); } };
+  if (m === 'peer' && !code0) { $('.pcode').hidden = false; show('Code eingeben'); } else connect(code0.toUpperCase());
+  $('.pcode').onsubmit = e => { e.preventDefault(); const c = $('#kk-code').value.trim().toUpperCase(); if (c.length === 4) { if (net) location.search = '?r=' + c; else connect(c); } };
+  let last = '', t0 = 0; setInterval(() => { if (!net) return; const s = C.st, o = { pid, nm: nameI.value.slice(0, 10), c: ch, x: s.x, d: s.d, b: s.b, g: auto.checked ? 1 : s.g, n: s.n, go }, j = JSON.stringify(o), n = performance.now(); if (j !== last || (n - t0 > 1000)) { last = j; t0 = n; net.send(m === 'room' ? { ...o, k: Math.round(n / 1000) } : o); } }, 33);
+}
