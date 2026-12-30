@@ -1,5 +1,5 @@
-import { CHARS, ITEMS, SLOT } from './data.js?v=7';
-import { padNet, mode } from './net.js?v=7';
+import { CHARS, ITEMS, SLOT } from './data.js?v=8';
+import { padNet, mode } from './net.js?v=8';
 const $ = (s, r = document) => r.querySelector(s), store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 // Steuerung: links lenken (schieben), rechts Knöpfe. Wird vom Handy-Controller UND vom Solo-Modus benutzt.
 export function controls(root) {
@@ -25,7 +25,7 @@ export function startPad(app) {
   <div class="prace" hidden><div class="pinfo"><b class="ppos"></b><span class="plap"></span></div><div class="ctl"></div></div>`;
   const nameI = $('#kk-name'), auto = $('#kk-auto'), tilt = $('#kk-tilt'), C = controls($('.ctl')); nameI.value = store.get('kk-name') || ''; auto.checked = store.get('kk-auto') !== '0';
   const help = $('#kk-help'); help.checked = store.get('kk-help') !== '0'; help.onchange = () => store.set('kk-help', help.checked ? '1' : '0');
-  let net = null, go = 0, my = null, lastHit = 0, link = '', phase = 'lobby';
+  let net = null, go = 0, my = null, lastHit = 0, lastD = 0, link = '', phase = 'lobby';
   const pick = i => { ch = i; store.set('kk-char', i); app.querySelectorAll('.pchars button').forEach((b, k) => b.classList.toggle('on', k === i)); }; pick(Math.min(7, ch));
   app.querySelectorAll('.pchars button').forEach(b => b.onclick = () => pick(+b.dataset.c));
   nameI.oninput = () => store.set('kk-name', nameI.value); auto.onchange = () => { store.set('kk-auto', auto.checked ? '1' : '0'); app.classList.toggle('auto', auto.checked); }; auto.onchange();
@@ -38,7 +38,7 @@ export function startPad(app) {
   function state(s, me) {
     phase = s.ph || 'lobby'; const id = me; const f = (s.fb && (s.fb[pid] || s.fb[id])) || null; my = f;
     const race = f && (phase === 'race' || phase === 'intro' || phase === 'count'); $('.plob').hidden = !!race; $('.prace').hidden = !race; app.classList.toggle('racing', !!race);
-    if (f) { app.style.setProperty('--me', SLOT[f.s] || '#fff'); show(phase === 'lobby' ? `Spieler ${f.s + 1} – du bist drin` : phase === 'res' ? `Platz ${f.p}` : `Spieler ${f.s + 1}`, 1); $('.ppos').textContent = f.f ? `Ziel: ${f.p}.` : `${f.p || '–'}.`; $('.plap').textContent = f.f ? 'Geschafft!' : phase === 'race' ? `Runde ${f.l}/${s.laps}` : 'Gleich geht’s los'; C.item(f.i || '', f.q || 0); if (f.h !== lastHit) { if (f.h > lastHit) navigator.vibrate?.([90, 40, 120]); lastHit = f.h; } } else if (link === 'da') show(phase === 'lobby' ? 'Verbunden, Platz wird gesucht …' : 'Gerade sind alle vier Plätze belegt');
+    if (f) { app.style.setProperty('--me', SLOT[f.s] || '#fff'); show(phase === 'lobby' ? `Spieler ${f.s + 1} – du bist drin` : phase === 'res' ? `Platz ${f.p}` : `Spieler ${f.s + 1}`, 1); $('.ppos').textContent = f.f ? `Ziel: ${f.p}.` : `${f.p || '–'}.`; $('.plap').textContent = f.f ? 'Geschafft!' : phase === 'race' ? `Runde ${f.l}/${s.laps}` : 'Gleich geht’s los'; C.item(f.i || '', f.q || 0); if ((f.d || 0) !== lastD) { if (f.d > lastD && f.d > 1) navigator.vibrate?.(18 * f.d); lastD = f.d || 0; $('.drift').dataset.l = lastD; } if (f.h !== lastHit) { if (f.h > lastHit) navigator.vibrate?.([90, 40, 120]); lastHit = f.h; } } else if (link === 'da') show(phase === 'lobby' ? 'Verbunden, Platz wird gesucht …' : 'Gerade sind alle vier Plätze belegt');
     $('.go').textContent = phase === 'res' ? 'Weiter' : 'Rennen starten';
   }
   function onLink(l) { link = l; if (l === 'da') { $('.pcode').hidden = true; show('Verbunden', 1); } else show({ suche: 'Verbinde …', warte: m === 'room' ? 'Öffne das Spiel jetzt auf dem großen Bildschirm' : 'Bildschirm nicht gefunden, versuche es weiter …', nicht: 'Hier geht keine Verbindung. Du musst bei Claude angemeldet und zu dieser Seite eingeladen sein.', code: 'Kein Spiel gefunden, ich suche weiter …' }[l] || l); if (l === 'code') { $('.pcode').hidden = false; $('.perr').textContent = 'Läuft das Spiel auf dem großen Bildschirm noch? Vergleiche die vier Buchstaben.'; } }
