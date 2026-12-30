@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { CHARS, ITEMS, SLOT, TRACKS, CLASSES, rollItem } from './data.js?v=6';
+import { CHARS, ITEMS, SLOT, TRACKS, CLASSES, rollItem } from './data.js?v=7';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { buildWorld, clamp, lerp, part, merge } from './world.js?v=6';
-import { makeKart, makeParticles } from './kart.js?v=6';
-import { audio } from './audio.js?v=6';
-import { hostNet } from './net.js?v=6';
-import { controls } from './pad.js?v=6';
+import { buildWorld, clamp, lerp, part, merge } from './world.js?v=7';
+import { makeKart, makeParticles } from './kart.js?v=7';
+import { audio } from './audio.js?v=7';
+import { hostNet } from './net.js?v=7';
+import { controls } from './pad.js?v=7';
 const $ = (s, r = document) => r.querySelector(s), el = (t, c, h = '') => { const e = document.createElement(t); e.className = c; e.innerHTML = h; return e; }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a), later = (f, t) => setTimeout(f, t);
 const LVL = ['#ffe14a', '#3dff8b', '#ff4fd8'], BT = [.7, 1.25, 2.0], PTS = [15, 12, 10, 8, 6, 4, 2, 1], NK = 8;
 
@@ -89,7 +89,7 @@ views();
     const sp = clamp(Math.abs(k.v) / 9, 0, 1) * Math.sign(k.v || 1); let rate = I.x * (I.b && k.v > 8 ? 2.1 : 1.76) * k.ch.ha * (1 - .16 * clamp(k.v / 40, 0, 1));
     if (I.d && !was && !k.air && k.spin <= 0) { k.vy = 3.6; k.air = .01; k.hop = .3; if (!k.ai) audio.sfx('hop'); } if (I.d && !was && k.air > .12 && !k.trick && k.big) { k.trick = 1; k.flip = .55; if (!k.ai) audio.sfx('level'); }
     if (I.d && !k.dr && !k.air && k.v > 12 && Math.abs(I.x) > .16 && k.spin <= 0) { k.dr = Math.sign(I.x); k.ch0 = 0; }
-    if (k.dr) { if (!I.d || k.v < 9 || k.spin > 0) { const l = lvl(k); if (l > 0 && k.spin <= 0) boost(k, BT[l - 1], l); k.dr = 0; k.ch0 = 0; } else { rate = k.dr * (1.14 + .92 * I.x * k.dr) * k.ch.ha; const b = lvl(k); k.ch0 += dt * (.72 + .55 * Math.max(0, I.x * k.dr)) * (off ? .3 : 1); if (lvl(k) > b && !k.ai) audio.sfx('level'); } }
+    if (k.dr) { if (!I.d || k.v < 9 || k.spin > 0) { const l = lvl(k); if (l > 0 && k.spin <= 0) boost(k, BT[l - 1], l); k.dr = 0; k.ch0 = 0; } else { const cx = I.x * k.dr; rate = k.dr * (1.14 + (cx > 0 ? .92 : 1.5) * cx) * k.ch.ha; /* Gegenlenken: Bogen öffnet sich bis leicht nach außen */ const b = lvl(k); k.ch0 += dt * (.72 + .55 * Math.max(0, cx) + .3 * Math.max(0, -cx)) * (off ? .3 : 1); if (lvl(k) > b && !k.ai) audio.sfx('level'); } }
     if (k.spin <= 0) k.h -= rate * sp * dt * (k.air > .1 ? .55 : 1); k.pd = I.d;
     const fx = Math.sin(k.h), fz = Math.cos(k.h); k.x += fx * k.v * dt; k.z += fz * k.v * dt;
     // Position auf der Strecke, Wände
@@ -121,9 +121,9 @@ views();
   function mark(k, fx, fz, rx, rz) { mq.setFromAxisAngle(UP, k.h); for (const s of [-.95, .95]) { mm.compose(mv.set(k.x - fx * .9 + rx * s, k.y + .075, k.z - fz * .9 + rz * s), mq, m1); skid.setMatrixAt(skN % 700, mm); skN++; } skid.count = Math.min(700, skN); skid.instanceMatrix.needsUpdate = true; }
   function anim(k, dt) {
     const m = k.m, T = W.track; m.g.position.set(k.x, k.y, k.z); m.g.rotation.y = k.h; const f = Math.sign(Math.cos(k.h) * T.TG[Math.floor(k.s) % T.N].z + Math.sin(k.h) * T.TG[Math.floor(k.s) % T.N].x) || 1; const pit = k.air > .1 ? clamp(-k.vy * .03, -.35, .35) : -Math.atan2(T.groundAt(k.s + f, k.lat) - T.groundAt(k.s - f * .5, k.lat), 1.5 * T.step); k.pit = lerp(k.pit || 0, pit, Math.min(1, dt * 12)); m.g.rotation.order = 'YXZ'; m.g.rotation.x = k.pit; { const i = Math.floor(k.s) % T.N, c = Math.sin(k.h) * T.TG[i].x + Math.cos(k.h) * T.TG[i].z; k.rol = lerp(k.rol || 0, k.air > .1 ? 0 : -Math.atan(T.RT[i].y) * c, Math.min(1, dt * 9)); m.g.rotation.z = k.rol; k.sl = T.TG[i].y * c; }
-    k.yaw = lerp(k.yaw, -k.dr * (.42 + .12 * k.inp.x * k.dr), Math.min(1, dt * 9)); k.st = lerp(k.st, k.inp.x, Math.min(1, dt * 12)); if (k.spin > 0) k.ang += dt * 13; else k.ang = lerp(k.ang, Math.round(k.ang / 6.2832) * 6.2832, .3); if (k.flip > 0) k.flip -= dt; k.sq = Math.max(0, k.sq - dt * 4);
+    k.yaw = lerp(k.yaw, -k.dr * (.42 + (k.inp.x * k.dr > 0 ? .12 : -.3) * k.inp.x * k.dr), Math.min(1, dt * 9)); k.st = lerp(k.st, k.inp.x, Math.min(1, dt * 12)); if (k.spin > 0) k.ang += dt * 13; else k.ang = lerp(k.ang, Math.round(k.ang / 6.2832) * 6.2832, .3); if (k.flip > 0) k.flip -= dt; k.sq = Math.max(0, k.sq - dt * 4);
     m.body.rotation.set(k.flip > 0 ? -(1 - k.flip / .55) * 6.2832 : 0, k.yaw + k.ang, k.st * .07 * clamp(k.v / 20, 0, 1) + k.dr * .06); m.body.position.y = (k.flip > 0 ? .5 : 0) + Math.sin(clock * 38 + k.i) * .012 - k.sq * .13; m.body.scale.set(1 + k.sq * .1, 1 - k.sq * .16, 1 + k.sq * .1);
-    m.driver.rotation.z = -k.st * .2; m.head.rotation.set(0, -k.st * .5, -k.st * .1); for (const w of m.wheels) { w.sp.rotation.x += k.v * dt / w.r; w.st.rotation.y = w.front ? -k.st * .42 : 0; w.st.position.y = w.r; } m.bubble.visible = k.sh > 0; if (k.sh > 0) m.bubble.scale.setScalar(1 + Math.sin(clock * 6) * .03); m.blob.position.y = W.track.groundAt(k.s, k.lat) - k.y + .1; const bs = clamp(1 - (k.air ? (k.y - T.groundAt(k.s, k.lat)) * .12 : 0), .3, 1); m.blob.scale.setScalar(bs); const sc = k.slow > 0 ? .72 : 1; m.g.scale.setScalar(lerp(m.g.scale.x, sc, .15));
+    m.driver.rotation.z = -k.st * .2; m.head.rotation.set(0, -k.st * .5, -k.st * .1); for (const w of m.wheels) { w.sp.rotation.x += k.v * dt / w.r; w.st.rotation.y = w.front ? -k.st * (k.dr ? .62 : .42) : 0; w.st.position.y = w.r; } m.bubble.visible = k.sh > 0; if (k.sh > 0) m.bubble.scale.setScalar(1 + Math.sin(clock * 6) * .03); m.blob.position.y = W.track.groundAt(k.s, k.lat) - k.y + .1; const bs = clamp(1 - (k.air ? (k.y - T.groundAt(k.s, k.lat)) * .12 : 0), .3, 1); m.blob.scale.setScalar(bs); const sc = k.slow > 0 ? .72 : 1; m.g.scale.setScalar(lerp(m.g.scale.x, sc, .15));
   }
   // ---------- Items
   function use(k) {
