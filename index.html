@@ -3,7 +3,7 @@
 <meta name="claude:search" content="A 3D kart racing party game in German. Up to four people race in split screen on one big screen and steer with their phones as controllers. Eight original animal, robot and plant drivers, three tracks (beach, snow pass, neon harbour), drifting, boosts and items. Can also be played alone by touch or keyboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head><body>
 <main id="app" class="home">
@@ -16,8 +16,8 @@
 <script type="module">
 const app = document.getElementById('app'), LINK = '';
 const fail = e => { console.error(e); const p = document.getElementById('err') || app; p.textContent = 'Das Spiel konnte nicht laden. Prüfe das Internet und lade die Seite neu.'; };
-const host = solo => { app.querySelectorAll('button').forEach(b => b.disabled = true); import('./audio.js').then(a => a.audio.init()); if (innerWidth > 0) document.documentElement.requestFullscreen?.().catch(() => {}); import('./game.js').then(m => m.startGame(app, { solo, link: LINK })).catch(fail); };
-const pad = () => import('./pad.js').then(m => m.startPad(app)).catch(fail);
+const host = solo => { app.querySelectorAll('button').forEach(b => b.disabled = true); import('./audio.js?v=4').then(a => a.audio.init()); if (innerWidth > 0) document.documentElement.requestFullscreen?.().catch(() => {}); import('./game.js?v=4').then(m => m.startGame(app, { solo, link: LINK })).catch(fail); };
+const pad = () => import('./pad.js?v=4').then(m => m.startPad(app)).catch(fail);
 if (new URLSearchParams(location.search).has('r') || location.hash === '#handy') pad();
 else { document.getElementById('b-host').onclick = () => host(false); document.getElementById('b-solo').onclick = () => host(true); document.getElementById('b-pad').onclick = pad; }
 </script></body></html>

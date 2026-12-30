@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { CHARS, ITEMS, SLOT, TRACKS, CLASSES, rollItem } from './data.js';
+import { CHARS, ITEMS, SLOT, TRACKS, CLASSES, rollItem } from './data.js?v=4';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { buildWorld, clamp, lerp, part, merge } from './world.js';
-import { makeKart, makeParticles } from './kart.js';
-import { audio } from './audio.js';
-import { hostNet } from './net.js';
-import { controls } from './pad.js';
+import { buildWorld, clamp, lerp, part, merge } from './world.js?v=4';
+import { makeKart, makeParticles } from './kart.js?v=4';
+import { audio } from './audio.js?v=4';
+import { hostNet } from './net.js?v=4';
+import { controls } from './pad.js?v=4';
 const $ = (s, r = document) => r.querySelector(s), el = (t, c, h = '') => { const e = document.createElement(t); e.className = c; e.innerHTML = h; return e; }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a), later = (f, t) => setTimeout(f, t);
 const LVL = ['#ffe14a', '#3dff8b', '#ff4fd8'], BT = [.7, 1.25, 2.0], PTS = [15, 12, 10, 8, 6, 4, 2, 1], NK = 8;
 
