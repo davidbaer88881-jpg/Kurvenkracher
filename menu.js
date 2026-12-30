@@ -1,12 +1,12 @@
 // Menüs auf dem großen Bildschirm: Start, Fahrer, Strecke, Einstellungen, Pause. Bedienbar mit Maus, Touch, Tastatur und Handy.
-import { CHARS, SLOT, TRACKS, CLASSES } from './data.js?v=14';
+import { CHARS, SLOT, TRACKS, CLASSES } from './data.js?v=15';
 const $ = (s, r = document) => r.querySelector(s);
-const DEF = { grafik: 'auto', musik: 2, klang: 2, runden: 3, items: 'normal', cpu: 1, gegner: 1, linie: 1, pfeil: 1, hilfe: 1 };
+const DEF = { grafik: 'auto', filter: 16, musik: 2, klang: 2, runden: 3, items: 'normal', cpu: 1, gegner: 1, linie: 1, pfeil: 1, hilfe: 1 };
 export const SET = { ...DEF }; try { Object.assign(SET, JSON.parse(localStorage.getItem('kk-set') || '{}')); } catch {}
 const ROWS = [
   ['Rennen', [['runden', 'Runden', [[1, '1'], [2, '2'], [3, '3'], [5, '5']]], ['items', 'Gadgets', [['aus', 'Aus'], ['normal', 'Normal'], ['wild', 'Wild']]], ['gegner', 'Computergegner', [[1, 'An'], [0, 'Aus']]], ['cpu', 'Stärke der Gegner', [[0, 'Leicht'], [1, 'Normal'], [2, 'Schwer']]]]],
   ['Hilfen', [['hilfe', 'Lenkhilfe', [[1, 'Erlaubt'], [0, 'Aus']]], ['linie', 'Fahrlinie auf der Straße', [[1, 'An'], [0, 'Aus']]], ['pfeil', 'Kurvenpfeil', [[1, 'An'], [0, 'Aus']]]]],
-  ['Bild und Ton', [['grafik', 'Grafik', [['auto', 'Automatisch'], ['niedrig', 'Flüssig'], ['mittel', 'Mittel'], ['hoch', 'Hoch']]], ['musik', 'Musik', [[0, 'Aus'], [1, 'Leise'], [2, 'Normal'], [3, 'Laut']]], ['klang', 'Geräusche', [[0, 'Aus'], [1, 'Leise'], [2, 'Normal'], [3, 'Laut']]]]],
+  ['Bild und Ton', [['grafik', 'Grafik', [['auto', 'Automatisch'], ['niedrig', 'Flüssig'], ['mittel', 'Mittel'], ['hoch', 'Hoch']]], ['filter', 'Texturfilter', [[1, 'Aus'], [4, '4×'], [16, '16×']]], ['musik', 'Musik', [[0, 'Aus'], [1, 'Leise'], [2, 'Normal'], [3, 'Laut']]], ['klang', 'Geräusche', [[0, 'Aus'], [1, 'Leise'], [2, 'Normal'], [3, 'Laut']]]]],
 ];
 const MODE = { pokal: ['Pokal', 'Vier Strecken, am Ende zählen die Punkte.'], einzel: ['Einzelrennen', 'Eine Strecke, ein Rennen.'], zeit: ['Zeitfahren', 'Freie Bahn. Nur du und deine Bestzeit.'] };
 export const fmt = t => t == null ? '–' : `${t / 60 | 0}:${(t % 60).toFixed(2).padStart(5, '0').replace('.', ',')}`;

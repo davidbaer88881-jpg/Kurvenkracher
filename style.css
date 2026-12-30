@@ -99,3 +99,14 @@ h1,h2{text-shadow:none}
 @media(max-width:820px){.zeiten{grid-template-columns:repeat(2,minmax(0,1fr))}.m-stat table{font-size:13px}.m-stat th{font-size:12px;padding-inline:.2em}.m-stat td{font-size:17px;padding-inline:.2em}.m-stat td img{display:none}}
 
 .home .list button{background:none}.home .list button:hover small{color:#fff}
+/* Passt sich jedem Format an */
+#app{height:100dvh}.pad{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.ptop{padding-top:calc(10px + env(safe-area-inset-top))}
+.slab{padding-left:max(clamp(18px,3.6vw,64px),env(safe-area-inset-left))}.touching .btns{right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom)}.touching .steer{left:env(safe-area-inset-left);bottom:env(safe-area-inset-bottom)}
+#app-hilfe{color:var(--ink)!important}
+@media(orientation:portrait){#ui.menu{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;overflow:auto;align-content:end}.menu .slab,.menu.m-fahrer .slab{grid-area:auto;height:auto;width:auto;clip-path:none;padding:clamp(18px,3vw,40px)}.join,.team,.schild,.buehne{grid-column:1;grid-row:auto}.team{order:-1;padding:0}.join{order:-2;justify-self:end}.buehne{order:-1;padding:3vh 4vw}.buehne em{font-size:62vw}.m-wahl{align-content:end}.m-wahl .bild{height:62%}.schild{order:-1;margin:0 0 -1px}.home .slab{inset:auto 0 0 0;width:auto;height:auto;clip-path:none;padding:clamp(18px,4vw,48px)}.home .hero{bottom:30%}.res .slab{width:auto;height:auto;clip-path:none}#ui.res{align-content:end;display:grid}.list button{font-size:clamp(27px,4.4vh,60px)}.zeiten{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-aspect-ratio:21/10){.menu:not(.m-einst):not(.m-stat){grid-template-columns:minmax(0,36fr) minmax(0,64fr)!important}.buehne{padding-left:34%!important}.home .slab{width:min(46vw,900px)}}
+@media(max-height:480px) and (orientation:landscape){.home .slab{width:60vw;justify-content:center}.home .slab>p:not(#err):not(#app-hilfe),.home .list small{display:none}.home .list button{font-size:27px}.buehne img{width:min(80%,86vh)}.sets{gap:10px 30px}.m-stat td{font-size:18px}.team div{min-height:0}.tip{display:none}.list button{font-size:25px}.menu h2{font-size:32px}}
+/* Allein am Handy: Anzeigen und Knöpfe ohne Überlappung */
+.touching #pbtn{left:50%;right:auto;top:calc(6px + env(safe-area-inset-top));bottom:auto;margin-left:-24px}.touching .it,.touching .it2{display:none!important}.touching .hud .pos{left:auto;right:4cqw;top:3cqh;bottom:auto;font-size:min(20cqh,17cqw)}.touching .turn{top:17cqh}.touching .mm{left:3cqw;top:calc(3cqh + 62px);width:min(18cqw,30cqh)}.touching .chg{bottom:2cqh}
+@media(orientation:portrait){.touching .mm{width:26cqw}.buehne{padding:1.5vh 4vw 2vh!important}.buehne img{width:min(76%,34vh)}.buehne h3{font-size:clamp(38px,6vh,90px)}.menu .slab{gap:clamp(8px,1.6vh,24px)}.pickg img{max-height:11vh}}
+@media(orientation:portrait){.menu.fresh .slab{animation:none}}
