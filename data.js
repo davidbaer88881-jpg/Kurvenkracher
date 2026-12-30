@@ -9,21 +9,20 @@ export const CHARS = [
   { n: 'Zapf', a: 'Kaktus', c: '#2f9e6a', c2: '#ff7ab8', kart: '#e8edf2', kind: 'cactus', sp: 1.01, ac: .97, ha: .98 },
 ];
 export const SLOT = ['#ff3d57', '#2f8bff', '#ffc21a', '#2fd06b'];
-const S = b => `<svg viewBox="0 0 64 64" fill="none" stroke="#1a1030" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${b}</svg>`;
-const chili = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M20 18C44 12 54 30 40 58C38 40 32 34 18 32Z" fill="#ff3b1f"/><path d="M20 18C12 20 12 28 18 32C24 30 26 22 20 18Z" fill="#37b34a"/><path d="M15 24C10 20 10 14 12 9"/></g>`;
-export const ITEMS = {
-  chili: { n: 'Chili', i: S(chili(0, 0, 1)) },
-  chili3: { n: 'Dreifach-Chili', i: S(chili(-2, -2, .72) + chili(20, 4, .72) + chili(6, 20, .72)) },
-  glibber: { n: 'Glibber', i: S('<path d="M8 46C4 34 16 32 18 22C20 10 40 8 44 22C46 32 60 34 56 46C52 58 12 58 8 46Z" fill="#8be01f"/><circle cx="26" cy="30" r="5" fill="#fff"/><circle cx="40" cy="30" r="5" fill="#fff"/><circle cx="27" cy="31" r="1.5"/><circle cx="39" cy="31" r="1.5"/><path d="M26 42C30 46 36 46 40 42"/>') },
-  wespe: { n: 'Spürwespe', i: S('<path d="M30 26C22 8 6 12 14 26ZM36 26C44 8 60 12 50 26Z" fill="#d8f3ff"/><ellipse cx="32" cy="36" rx="20" ry="12" fill="#ffc21a"/><path d="M26 25V47M36 24V48" stroke-width="6"/><path d="M52 36L60 38"/><circle cx="19" cy="33" r="2" fill="#1a1030"/>') },
-  ball: { n: 'Flummi', i: S('<circle cx="32" cy="32" r="22" fill="#19c3ff"/><path d="M12 24C26 30 42 14 40 11M12 40C32 44 52 30 53 24M28 54C40 50 54 40 54 34" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="22"/>') },
-  blase: { n: 'Schutzblase', i: S('<circle cx="32" cy="32" r="24" fill="#b7f0ff" fill-opacity=".85"/><path d="M18 26C20 20 24 17 29 16" stroke="#fff" stroke-width="5"/><path d="M32 22L42 26V34C42 40 37 44 32 46C27 44 22 40 22 34V26Z" fill="#2f8bff"/>') },
-  wolke: { n: 'Gewitterwolke', i: S('<path d="M14 36C4 34 6 20 18 22C20 10 40 8 44 20C58 18 60 36 48 36Z" fill="#6c5bd6"/><path d="M34 32L24 46H32L28 58L44 42H35L40 32Z" fill="#ffe14a"/>') },
-  haken: { n: 'Enterhaken', i: S('<path d="M8 56L30 34" stroke="#8a5a30" stroke-width="7"/><path d="M28 36L40 24" stroke-width="8"/><path d="M40 24C34 10 50 4 56 14M40 24C54 30 60 16 56 14M40 24L52 12" stroke="#c9d3e2" stroke-width="7"/><path d="M34 6C44 4 54 6 57 13C60 22 58 30 52 34" fill="none"/>') },
-  ring: { n: 'Tauschring', i: S('<circle cx="32" cy="32" r="22" stroke="#9b5bff" stroke-width="10"/><circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="16"/><path d="M22 28H40L35 22M42 37H24L29 43" stroke="#ff4fd8" stroke-width="5"/>') },
-  bass: { n: 'Bassbox', i: S('<rect x="14" y="8" width="36" height="48" rx="6" fill="#2b2942"/><circle cx="32" cy="38" r="12" fill="#ff3d8b"/><circle cx="32" cy="38" r="4" fill="#fff"/><circle cx="32" cy="18" r="5" fill="#19c3ff"/><path d="M8 24C4 32 4 40 8 46M56 24C60 32 60 40 56 46" stroke="#ffc21a" stroke-width="4"/>') },
-  duese: { n: 'Turbodüse', i: S('<path d="M10 32C10 22 20 18 34 18H48L54 32L48 46H34C20 46 10 42 10 32Z" fill="#e8edf2"/><circle cx="24" cy="32" r="7" fill="#2f8bff"/><path d="M38 18V46" /><path d="M54 24L62 32L54 40Z" fill="#ff8a1f"/>') },
-};
+const G = (k, n) => [k, { n, i: `<img src="img/i-${k}.webp" alt="${n}">` }];
+export const ITEMS = Object.fromEntries([
+  G('chili', 'Chili'),
+  G('chili3', 'Dreifach-Chili'),
+  G('glibber', 'Glibber'),
+  G('wespe', 'Spürwespe'),
+  G('ball', 'Flummi'),
+  G('blase', 'Schutzblase'),
+  G('wolke', 'Gewitterwolke'),
+  G('haken', 'Enterhaken'),
+  G('ring', 'Tauschring'),
+  G('bass', 'Bassbox'),
+  G('duese', 'Turbodüse'),
+]);
 // Zufall je nach Platzierung: vorne Verteidigung, hinten Aufholjagd
 const W = { chili: [2, 6, 5], chili3: [0, 2, 6], glibber: [6, 3, 0], wespe: [1, 5, 4], ball: [4, 4, 1], blase: [5, 2, 1], wolke: [0, .4, 2], duese: [0, .2, 4], haken: [0, 4, 3], ring: [0, 1.6, 1.2], bass: [4, 2, 1] };
 export function rollItem(rel) { // rel 0 = Erster, 1 = Letzter
