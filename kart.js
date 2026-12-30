@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { part, merge } from './world.js?v=5';
+import { part, merge } from './world.js?v=6';
 const cyl = (a, b, h, s = 16) => new THREE.CylinderGeometry(a, b, h, s), sph = (r, a = r < .15 ? 10 : 16, b = r < .15 ? 7 : 11) => new THREE.SphereGeometry(r, a, b), rb = (x, y, z, r = .1) => (Math.min(x, y, z) < .13 ? new THREE.BoxGeometry(x, y, z) : new RoundedBoxGeometry(x, y, z, 2, Math.min(r, x / 2, y / 2, z / 2))), cone = (r, h, s = 14) => new THREE.ConeGeometry(r, h, s), H = Math.PI / 2;
 const M = {
   soft: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .62, sheen: .5, sheenRoughness: .5 }),
@@ -9,7 +9,7 @@ const M = {
   chrome: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .16, metalness: 1 }),
 };
 function eyes(l, x, y, z, r = .13, look = '#1b1430') { for (const s of [-1, 1]) l.push(part(sph(r), '#fff', s * x, y, z, 0, 0, 0, 1, 1.25, .6), part(sph(r * .62), look, s * x * .92, y, z + r * .42, 0, 0, 0, 1, 1.25, .5), part(sph(r * .2), '#fff', s * x * .92 + .03, y + r * .45, z + r * .72)); }
-function head(c) { // Kopf: Mittelpunkt (0,0,0), blickt nach +z
+export function head(c) { // Kopf: Mittelpunkt (0,0,0), blickt nach +z
   const l = [], a = c.c, b = c.c2; const ear = (g, col, x, y, z, rx, rz, ...s) => { for (const k of [-1, 1]) l.push(part(g, col, k * x, y, z, rx, 0, -k * rz, ...s)); };
   switch (c.kind) {
     case 'fox': l.push(part(sph(.44), a, 0, 0, 0, 0, 0, 0, 1.08, .95, 1), part(sph(.3), b, 0, -.12, .24, 0, 0, 0, 1.25, .8, 1), part(cone(.17, .42), b, 0, -.1, .56, H, 0, 0), part(sph(.07), '#1b1430', 0, -.07, .77)); ear(cone(.17, .42), a, .27, .45, -.02, 0, .3, 1, 1, .6); ear(cone(.1, .28), '#3a2030', .27, .43, .05, 0, .3, 1, 1, .5); eyes(l, .18, .1, .36); l.push(part(rb(.98, .13, .3, .05), '#5a3a22', 0, .3, .2), part(cyl(.14, .14, .1), '#8fe0ff', -.17, .33, .4, H), part(cyl(.14, .14, .1), '#8fe0ff', .17, .33, .4, H)); break;
@@ -82,10 +82,13 @@ export function makeKart(c, slotColor) {
     const rim = [part(new THREE.LatheGeometry([[r * .62, -wd * .46], [r * .6, -wd * .3], [r * .5, -wd * .1], [r * .5, wd * .1], [r * .6, wd * .3], [r * .62, wd * .46]].map(q => new THREE.Vector2(...q)), 30), '#dfe4ee', 0, 0, 0, 0, 0, H), part(cyl(.075, .09, .1, 6), '#fff', s * wd * .4, 0, 0, 0, 0, H)]; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832; rim.push(part(rb(.06, r * .58, .085, .02), '#eef1f8', s * wd * .32, Math.cos(a) * r * .3, Math.sin(a) * r * .3, a)); } add('chrome', rim, sp); add('paint', [part(cyl(r * .5, r * .5, .03, 24), dk, s * wd * .1, 0, 0, 0, 0, H), part(new THREE.TorusGeometry(r * .61, .018, 8, 32), k, s * wd * .46, 0, 0, 0, H, 0)], sp); wheels.push({ st, sp, r, front: z > 0 }); }
   const bubble = new THREE.Mesh(sph(2.1, 28, 20), new THREE.MeshPhysicalMaterial({ color: '#9fe8ff', transparent: true, opacity: .3, roughness: .02, metalness: .1, clearcoat: 1, iridescence: 1, depthWrite: false })); bubble.position.y = .9; bubble.visible = false; g.add(bubble);
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 4.7).rotateX(-H), blobMat()); g.add(blob); blob.renderOrder = 1;
+  // Silhouette für den echten Schattenwurf auf die Straße
+  g.updateMatrixWorld(true); const sp = []; g.traverse(o => { if (!o.isMesh || o === bubble || o === blob) return; const q = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = q.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); sp.push(v.x, v.y, v.z); } }); const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  const shadow = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: '#0a0a24', transparent: true, opacity: .42, depthWrite: false, side: 2, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp })); shadow.matrixAutoUpdate = false; shadow.frustumCulled = false; shadow.renderOrder = 2;
   const tri = o => (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; let n = 0; g.traverse(o => { if (o.isMesh) n += tri(o); });
-  return { g, body, driver, head: hd, wheels, bubble, blob, tris: n };
+  return { g, body, driver, head: hd, wheels, bubble, blob, shadow, tris: n };
 }
-let _b; function blobMat() { if (_b) return _b; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 6, 32, 32, 32); q.addColorStop(0, 'rgba(0,0,0,.62)'); q.addColorStop(.6, 'rgba(0,0,0,.42)'); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return _b = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); }
+let _b; function blobMat() { if (_b) return _b; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 6, 32, 32, 32); q.addColorStop(0, 'rgba(0,0,0,.5)'); q.addColorStop(.6, 'rgba(0,0,0,.28)'); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return _b = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); }
 
 // Teilchen: ein gemeinsamer Vorrat für alle Bildschirme
 export function makeParticles(n = 1400) {
