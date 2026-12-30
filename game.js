@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { CHARS, ITEMS, SLOT, TRACKS, CLASSES, rollItem } from './data.js?v=9';
+import { CHARS, ITEMS, SLOT, TRACKS, CLASSES, rollItem } from './data.js?v=10';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { buildWorld, clamp, lerp, part, merge } from './world.js?v=9';
-import { makeKart, makeParticles } from './kart.js?v=9';
-import { audio } from './audio.js?v=9';
-import { hostNet } from './net.js?v=9';
-import { controls } from './pad.js?v=9';
+import { buildWorld, clamp, lerp, part, merge } from './world.js?v=10';
+import { makeKart, makeParticles } from './kart.js?v=10';
+import { audio } from './audio.js?v=10';
+import { hostNet } from './net.js?v=10';
+import { controls } from './pad.js?v=10';
 const $ = (s, r = document) => r.querySelector(s), el = (t, c, h = '') => { const e = document.createElement(t); e.className = c; e.innerHTML = h; return e; }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a), later = (f, t) => setTimeout(f, t);
 const LVL = ['#ffe14a', '#3dff8b', '#ff4fd8'], BT = [.7, 1.25, 2.0], PTS = [15, 12, 10, 8, 6, 4, 2, 1], NK = 8;
 
@@ -116,7 +116,7 @@ views();
     k.slip = lerp(k.slip || 0, k.dr ? k.dr * (.2 - .1 * clamp(k.inp.x * k.dr, -1, 1)) * clamp(1.25 - (k.dt || 0) * .3, .7, 1.25) : 0, Math.min(1, dt * (k.dr ? 6 : 9))); const mh = k.h + k.slip, fx = Math.sin(k.h), fz = Math.cos(k.h); k.x += Math.sin(mh) * k.v * dt; k.z += Math.cos(mh) * k.v * dt;
     // Position auf der Strecke, Wände
     let q = T.project(k.x, k.z, k.s), L = T.lim[q.i] - .75; if (Math.abs(q.lat) > L) { const sg = Math.sign(q.lat), o = Math.abs(q.lat) - L, r = T.RT[q.i], t = T.TG[q.i]; k.x -= r.x * o * sg; k.z -= r.z * o * sg; q.lat = L * sg; const into = (fx * r.x + fz * r.z) * sg; if (into > .05) { if (into > .3 && k.v > 13) { if (!k.ai) { audio.sfx('bump'); const c = cams.find(c => c.k === k); if (c) c.sh = Math.min(.6, into); } for (let i = 0; i < 6; i++) parts.emit(k.x + r.x * sg, k.y + .6, k.z + r.z * sg, rnd(-4, 4), rnd(1, 5), rnd(-4, 4), '#ffd98a', .16, .35, { grav: 14, glow: 2 }); } k.v *= 1 - Math.min(.5, into * 2.2 * dt * 6); const th = Math.atan2(t.x, t.z), fw = Math.abs(wrap(th - k.h)) < 1.57 ? th : th + Math.PI; k.h += wrap(fw - k.h) * Math.min(1, 7 * dt * (into + .2)); } }
-    k.jam = run && k.spin <= 0 && (I.g || k.ai) && !I.b && Math.abs(k.v) < (k.ai ? 7 : 4.5) ? (k.jam || 0) + dt : 0; if (k.jam > 1.8) { k.jam = 0; const p = T.at(q.s, 0, tv), t = T.TG[q.i]; k.x = p.x; k.z = p.z; k.y = p.y + 1; k.air = .01; k.vy = 0; k.h = Math.atan2(t.x, t.z); k.v = 9; k.inv = 1.5; q = T.project(k.x, k.z, q.s); }
+    k.jam = run && k.spin <= 0 && (k.ai || (I.g && !I.b)) && Math.abs(k.v) < (k.ai ? 7 : 4.5) ? (k.jam || 0) + dt : 0; if (k.jam > 1.8) { k.jam = 0; const s2 = (q.s + 9 / T.step) % T.N, p = T.at(s2, 0, tv), t = T.TG[Math.floor(s2)]; k.x = p.x; k.z = p.z; k.y = p.y + 1; k.air = .01; k.vy = 0; k.h = Math.atan2(t.x, t.z); k.v = 9; k.inv = 2.2; q = T.project(k.x, k.z, s2); }
     const ds = wrapS(q.s - k.s); k.prog += ds; k.s = q.s; k.lat = q.lat;
     const tg = T.TG[q.i]; k.wrong = fx * tg.x + fz * tg.z < -.3 && k.v > 6 ? k.wrong + dt : 0;
     // Höhe, Sprünge
