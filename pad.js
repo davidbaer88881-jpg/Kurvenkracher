@@ -1,5 +1,5 @@
-import { CHARS, ITEMS, SLOT } from './data.js?v=4';
-import { padNet, mode } from './net.js?v=4';
+import { CHARS, ITEMS, SLOT } from './data.js?v=5';
+import { padNet, mode } from './net.js?v=5';
 const $ = (s, r = document) => r.querySelector(s), store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 // Steuerung: links lenken (schieben), rechts Knöpfe. Wird vom Handy-Controller UND vom Solo-Modus benutzt.
 export function controls(root) {
@@ -21,9 +21,10 @@ export function startPad(app) {
   app.className = 'pad';
   app.innerHTML = `<div class="ptop"><b class="pdot"></b><span class="pst">Verbinde …</span><button class="full-btn" aria-label="Vollbild">Vollbild</button></div>
   <form class="pcode" hidden><label for="kk-code">Code vom großen Bildschirm</label><input id="kk-code" maxlength="4" autocomplete="off" autocapitalize="characters" value=""><button>Verbinden</button><p class="perr"></p></form>
-  <div class="plob"><label for="kk-name">Dein Name</label><input id="kk-name" maxlength="10" autocomplete="off"><div class="pchars">${CHARS.map((c, i) => `<button data-c="${i}" style="--k:${c.kart}"><img src="img/c${i}.webp" alt=""><b>${c.n}</b><small>${c.a}</small></button>`).join('')}</div><div class="prow"><label class="tog"><input type="checkbox" id="kk-auto" checked><span>Gas automatisch</span></label><label class="tog tilt"><input type="checkbox" id="kk-tilt"><span>Durch Kippen lenken</span></label></div><button class="go">Rennen starten</button></div>
+  <div class="plob"><label for="kk-name">Dein Name</label><input id="kk-name" maxlength="10" autocomplete="off"><div class="pchars">${CHARS.map((c, i) => `<button data-c="${i}" style="--k:${c.kart}"><img src="img/c${i}.webp" alt=""><b>${c.n}</b><small>${c.a}</small></button>`).join('')}</div><div class="prow"><label class="tog"><input type="checkbox" id="kk-auto" checked><span>Gas automatisch</span></label><label class="tog"><input type="checkbox" id="kk-help" checked><span>Lenkhilfe</span></label><label class="tog tilt"><input type="checkbox" id="kk-tilt"><span>Durch Kippen lenken</span></label></div><button class="go">Rennen starten</button></div>
   <div class="prace" hidden><div class="pinfo"><b class="ppos"></b><span class="plap"></span></div><div class="ctl"></div></div>`;
   const nameI = $('#kk-name'), auto = $('#kk-auto'), tilt = $('#kk-tilt'), C = controls($('.ctl')); nameI.value = store.get('kk-name') || ''; auto.checked = store.get('kk-auto') !== '0';
+  const help = $('#kk-help'); help.checked = store.get('kk-help') !== '0'; help.onchange = () => store.set('kk-help', help.checked ? '1' : '0');
   let net = null, go = 0, my = null, lastHit = 0, link = '', phase = 'lobby';
   const pick = i => { ch = i; store.set('kk-char', i); app.querySelectorAll('.pchars button').forEach((b, k) => b.classList.toggle('on', k === i)); }; pick(Math.min(7, ch));
   app.querySelectorAll('.pchars button').forEach(b => b.onclick = () => pick(+b.dataset.c));
@@ -44,5 +45,5 @@ export function startPad(app) {
   const connect = async c => { try { net = await padNet(c, state, onLink); } catch { show('Verbindung fehlgeschlagen. Lade die Seite neu.'); } };
   if (m === 'peer' && !code0) { $('.pcode').hidden = false; show('Code eingeben'); } else connect(code0.toUpperCase());
   $('.pcode').onsubmit = e => { e.preventDefault(); const c = $('#kk-code').value.trim().toUpperCase(); if (c.length === 4) { net?.close?.(); net = null; connect(c); } };
-  let last = '', t0 = 0; setInterval(() => { if (!net) return; const s = C.st, o = { pid, nm: nameI.value.slice(0, 10), c: ch, x: s.x, d: s.d, b: s.b, g: auto.checked ? 1 : s.g, n: s.n, go }, j = JSON.stringify(o), n = performance.now(); if (j !== last || (n - t0 > 600)) { if (net.send(m === 'room' ? { ...o, k: Math.round(n / 1000) } : o) !== false) { last = j; t0 = n; } } }, 33);
+  let last = '', t0 = 0; setInterval(() => { if (!net) return; const s = C.st, o = { pid, nm: nameI.value.slice(0, 10), c: ch, x: s.x, d: s.d, b: s.b, g: auto.checked ? 1 : s.g, n: s.n, h: help.checked ? 1 : 0, go }, j = JSON.stringify(o), n = performance.now(); if (j !== last || (n - t0 > 600)) { if (net.send(m === 'room' ? { ...o, k: Math.round(n / 1000) } : o) !== false) { last = j; t0 = n; } } }, 33);
 }

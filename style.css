@@ -44,3 +44,5 @@ h1,h2{font-family:var(--disp);font-weight:400;margin:0;line-height:1;text-shadow
 .rt .pos,.rt .who{left:14cqw}.lf .it{right:14cqw}#huds.n2 .hud+.hud .pos{left:14vh}#huds.n3 .rt .pos,#huds.n3 .rt .who{left:3cqw}#huds.n3 .lf .it{right:3cqw}
 .go{position:sticky;bottom:8px}
 @media(orientation:portrait){.pad .brake{right:42px;bottom:300px}.pad .gas{right:150px;bottom:190px}.pad .steer{height:55%}.touching .brake{right:30px;bottom:290px}}
+.turn{position:absolute;left:50%;top:7cqh;transform:translateX(-50%);color:#ffd31a;opacity:0;transition:opacity .2s;display:grid;justify-items:center}.turn.on{opacity:1}.turn svg{width:min(19cqh,13cqw);height:auto;display:block}.turn.re svg{transform:scaleX(-1)}.turn b{font:400 clamp(15px,3.6cqw,34px)/1 var(--disp);-webkit-text-stroke:.08em var(--ink);paint-order:stroke fill}.turn.hart{color:#ff5a4a}.turn.hart svg{animation:tu .35s infinite alternate}@keyframes tu{to{transform:translateX(-8%)}}.turn.hart.re svg{animation-name:tr}@keyframes tr{from{transform:scaleX(-1)}to{transform:translateX(8%) scaleX(-1)}}.touching .turn{top:24cqh}
+@media(prefers-reduced-motion:reduce){.turn.hart svg{animation:none}}
