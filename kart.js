@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { part, merge } from './world.js?v=24';
+import { part, merge } from './world.js?v=25';
 const cyl = (a, b, h, s = 16) => new THREE.CylinderGeometry(a, b, h, s), sph = (r, a = r < .15 ? 10 : 16, b = r < .15 ? 7 : 11) => new THREE.SphereGeometry(r, a, b), rb = (x, y, z, r = .1) => (Math.min(x, y, z) < .13 ? new THREE.BoxGeometry(x, y, z) : new RoundedBoxGeometry(x, y, z, 2, Math.min(r, x / 2, y / 2, z / 2))), cone = (r, h, s = 14) => new THREE.ConeGeometry(r, h, s), H = Math.PI / 2;
 const M = {
   soft: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .62, sheen: .5, sheenRoughness: .5 }),
