@@ -1,5 +1,5 @@
-import { CHARS, ITEMS, SLOT, REIFEN, FLUEGEL } from './data.js?v=23';
-import { padNet, mode } from './net.js?v=23';
+import { CHARS, ITEMS, SLOT, REIFEN, FLUEGEL } from './data.js?v=24';
+import { padNet, mode } from './net.js?v=24';
 const $ = (s, r = document) => r.querySelector(s), store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 // Vibration je Ereignis. iPhones haben dafür keine Schnittstelle, daher drei Wege:
 // 1. Knöpfe tragen einen unsichtbaren Schalter (input switch): Das Tippen darauf tickt immer.
