@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#e3241b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kurvenkracher"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><link rel="icon" href="img/app-192.png">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head><body>
 <main id="app" class="home">
@@ -15,8 +15,8 @@
 <script type="module">
 const app = document.getElementById('app'), LINK = '';
 const fail = e => { console.error(e); const p = document.getElementById('err') || app; p.textContent = 'Das Spiel konnte nicht laden. Prüfe das Internet und lade die Seite neu.'; };
-const host = solo => { app.querySelectorAll('button').forEach(b => b.disabled = true); import('./audio.js?v=19').then(a => a.audio.init()); if (innerWidth > 0) document.documentElement.requestFullscreen?.().catch(() => {}); import('./game.js?v=19').then(m => m.startGame(app, { solo, link: LINK })).catch(fail); };
-const pad = () => import('./pad.js?v=19').then(m => m.startPad(app)).catch(fail);
+const host = solo => { app.querySelectorAll('button').forEach(b => b.disabled = true); import('./audio.js?v=20').then(a => a.audio.init()); if (innerWidth > 0) document.documentElement.requestFullscreen?.().catch(() => {}); import('./game.js?v=20').then(m => m.startGame(app, { solo, link: LINK })).catch(fail); };
+const pad = () => import('./pad.js?v=20').then(m => m.startPad(app)).catch(fail);
 // Installieren: Android, Windows, Mac über den Browser-Dialog, iPhone und iPad über das Teilen-Menü
 if (location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('sw.js').catch(() => {});
 { const b = document.getElementById('b-app'), t = document.getElementById('app-hilfe'), drin = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); let ev = null;

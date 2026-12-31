@@ -1,5 +1,5 @@
-import { CHARS, ITEMS, SLOT, REIFEN, FLUEGEL } from './data.js?v=19';
-import { padNet, mode } from './net.js?v=19';
+import { CHARS, ITEMS, SLOT, REIFEN, FLUEGEL } from './data.js?v=20';
+import { padNet, mode } from './net.js?v=20';
 const $ = (s, r = document) => r.querySelector(s), store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 // Vibration je Ereignis; iPhones bieten Webseiten dafür keine Schnittstelle
 const RUM = { taste: 12, kiste: [18, 40, 18], stoss: 45, landen: 70, stufe: 30, turbo: [35, 25, 90], start: [60, 40, 160], runde: [40, 60, 40], letzte: [60, 50, 60, 50, 160], treffer: [130, 40, 180], ziel: [80, 60, 80, 60, 80, 60, 300], gefahr: [50, 50, 50] };
