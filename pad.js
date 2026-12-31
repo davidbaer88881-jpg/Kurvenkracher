@@ -1,5 +1,5 @@
-import { CHARS, ITEMS, SLOT } from './data.js?v=15';
-import { padNet, mode } from './net.js?v=15';
+import { CHARS, ITEMS, SLOT } from './data.js?v=16';
+import { padNet, mode } from './net.js?v=16';
 const $ = (s, r = document) => r.querySelector(s), store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 // Steuerung: links lenken (schieben), rechts Knöpfe. Wird vom Handy-Controller UND vom Solo-Modus benutzt.
 export function controls(root) {
