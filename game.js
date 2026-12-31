@@ -1,15 +1,15 @@
 import * as THREE from 'three';
-import { CHARS, ITEMS, SLOT, TRACKS, CLASSES, rollItem, bauen, REIFEN, FLUEGEL } from './data.js?v=27';
+import { CHARS, ITEMS, SLOT, TRACKS, CLASSES, rollItem, bauen, REIFEN, FLUEGEL } from './data.js?v=28';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { buildWorld, loadTex, clamp, lerp, part, merge } from './world.js?v=27';
-import { makeKart, makeParticles } from './kart.js?v=27';
-import { audio } from './audio.js?v=27';
-import { K, AN, api, anmelden, deko, lackiere, LACK, SPUR, ls } from './konto.js?v=27';
-import { makeMenu, SET, best, fmt, logRace, wisch } from './menu.js?v=27';
-import { hostNet } from './net.js?v=27';
-import { controls, brumm } from './pad.js?v=27';
+import { buildWorld, loadTex, clamp, lerp, part, merge } from './world.js?v=28';
+import { makeKart, makeParticles } from './kart.js?v=28';
+import { audio } from './audio.js?v=28';
+import { K, AN, api, anmelden, deko, lackiere, LACK, SPUR, ls } from './konto.js?v=28';
+import { makeMenu, SET, best, fmt, logRace, wisch } from './menu.js?v=28';
+import { hostNet } from './net.js?v=28';
+import { controls, brumm } from './pad.js?v=28';
 const $ = (s, r = document) => r.querySelector(s), el = (t, c, h = '') => { const e = document.createElement(t); e.className = c; e.innerHTML = h; return e; }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a), later = (f, t) => setTimeout(f, t);
 const LVL = ['#35b4ff', '#ff9a1f', '#c45bff'], BT = [.7, 1.25, 2.0], PTS = [15, 12, 10, 8, 6, 4, 2, 1]; let NK = 8;
 const TIPS = ['Drift halten, bis die Funken pink sind. Dann loslassen.', 'Beim Driften gegenlenken macht den Bogen weiter.', 'In S-Kurven kräftig gegenlenken: Das Kart driftet auf der anderen Seite weiter.', 'Drift genau bei LOS drücken: Raketenstart.', 'Blaue Schanze heißt Flugzone. Fliege durch die Ringe für Turbo.', 'Grüne Schanze heißt Abkürzung: Folge den grünen Ringen quer über die Landschaft.', 'Stollen-Reifen sind neben der Strecke kaum langsamer.', 'Zehn Zellen sammeln macht dein Kart spürbar schneller.', 'In der Luft Drift tippen: Salto mit Turbo bei der Landung.', 'Dicht hinter anderen fahren zieht dich mit.', 'Rampen lassen sich außen umfahren.'];
@@ -254,7 +254,7 @@ views();
   // Ergebnis der Tagesstrecke mit Rangliste
   function tagErgebnis(k) { const z = k.done && S.go ? k.done - S.go : null, on = S.on, alt = ls.get('kk-tag', null), me = alt?.tag === on.tag ? alt.zeit : null, neu = z && (!me || z < me); if (neu) ls.set('kk-tag', { tag: on.tag, zeit: z, geist: spurA.join(';'), figur: on.figur }); ls.set('kk-gefahren', (ls.get('kk-gefahren', 0) | 0) + 1);
     const zeig = (t, r, f) => { const T = t?.top || []; ui.className = 'res tagres'; ui.innerHTML = `<div class="slab"><h2>Tagesstrecke</h2><p class="gz"><b>${z ? fmt(z) : 'Nicht im Ziel'}</b>${neu ? '<em>Neue Bestzeit!</em>' : me ? `<small>Deine beste heute: ${fmt(me)}</small>` : ''}</p>${r ? `<p class="lohn">Platz ${t.platz} von ${t.n}${r.lohn ? ` · <i class="muenz"></i>+${r.lohn}` : ''}${r.auf ? ` · Level ${r.ich.level} erreicht!` : ''}</p>` : `<p class="lohn">${f || ''}</p>`}${T.length ? `<ol>${T.slice(0, 5).concat(T.filter((q, i) => q.ich && i > 4)).map(q => `<li class="${q.ich ? 'me' : ''}" style="--me:#e3241b"><b>${q.p}</b><img src="img/c${q.f | 0}.webp" alt=""><span></span><em>${fmt(q.z)}</em></li>`).join('')}</ol>` : ''}<div class="act"><button class="start">Nochmal</button>${r ? '<button class="kb teil">Freunde herausfordern</button>' : f && !K.tok && AN ? '<button class="kb login">Konto anlegen</button>' : ''}<button class="kb raus">Zurück</button></div></div>`;
-      const L = T.slice(0, 5).concat(T.filter((q, i) => q.ich && i > 4)); ui.querySelectorAll('li span').forEach((e, i) => e.textContent = L[i].n); $('.start', ui).onclick = () => { if (S.ph === 'res') { if (t?.gegner) S.on.gegner = t.gegner; else if (!K.tok) { const q = ls.get('kk-tag', null); if (q && (!S.on.gegner || S.on.gegner.ich)) S.on.gegner = { ...q, name: 'Deine Bestzeit', ich: 1 }; } race(S.tk); } }; $('.raus', ui).onclick = () => location.assign('./'); $('.login', ui)?.addEventListener('click', () => location.assign('./?konto')); $('.teil', ui)?.addEventListener('click', e => import('./online.js?v=27').then(m => m.fordern(K.ich.name, t.zeit, e.target))); $('.start', ui).focus(); };
+      const L = T.slice(0, 5).concat(T.filter((q, i) => q.ich && i > 4)); ui.querySelectorAll('li span').forEach((e, i) => e.textContent = L[i].n); $('.start', ui).onclick = () => { if (S.ph === 'res') { if (t?.gegner) S.on.gegner = t.gegner; else if (!K.tok) { const q = ls.get('kk-tag', null); if (q && (!S.on.gegner || S.on.gegner.ich)) S.on.gegner = { ...q, name: 'Deine Bestzeit', ich: 1 }; } race(S.tk); } }; $('.raus', ui).onclick = () => location.assign('./'); $('.login', ui)?.addEventListener('click', () => location.assign('./?konto')); $('.teil', ui)?.addEventListener('click', e => import('./online.js?v=28').then(m => m.fordern(K.ich.name, t.zeit, e.target))); $('.start', ui).focus(); };
     if (!z) return zeig(null, null, 'Diesmal zählt die Fahrt nicht.'); if (!K.tok) return zeig(null, null, AN ? 'Mit einem Konto kommst du damit in die Rangliste und bekommst Coins.' : '');
     zeig(null, null, 'Wird eingetragen …'); Promise.resolve(S.lauf).then(id => { if (!id || id.fehler) throw new Error(id?.fehler || 'Diese Fahrt war nicht angemeldet.'); return api('ziel', { id, zeit: +z.toFixed(2), platz: 1, von: 1, tb: k.tb | 0, geist: spurA.join(';') }); }).then(r => { if (S.ph === 'res') { zeig(r.tag, r); if (r.neu) confetti(1); } }, e => { if (S.ph === 'res') zeig(null, null, e.message); }); }
   // Alle anderen Rennen: Coins und Weltrangliste
