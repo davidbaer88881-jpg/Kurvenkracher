@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Kurvenkracher Verbindungstest</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:700 18px/1.5 system-ui,sans-serif;background:#17142b;color:#fff;margin:0;padding:24px}h1{color:#ffd31a;margin:0 0 12px}</style></head><body><h1>Verbindungstest</h1><p>Prüft, ob vier Handys bei diesem Gerät ankommen würden.</p><pre id="o">Test läuft …</pre>
 <script type="module">
-import { hostNet, padNet } from './net.js?v=22';
+import { hostNet, padNet } from './net.js?v=23';
 const o = document.getElementById('o'), only = new URLSearchParams(location.search).get('nur'); if (only === 'vermittelt') window.__PEER = { host: '127.0.0.1', port: 9 };
 const h = await hostNet(); setInterval(() => h.send({ ph: 'lobby', fb: {} }), 90); const P = [];
 for (let i = 1; i <= 4; i++) { const p = { i, got: 0, l: '' }; P.push(p); padNet(h.code, () => p.got++, l => p.l = l).then(n => { p.n = n; setInterval(() => n.send({ pid: 'test' + i, x: Math.random() }), 50); }); }
