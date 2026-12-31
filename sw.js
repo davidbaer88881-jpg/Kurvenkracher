@@ -1,5 +1,5 @@
 // Erst Netz, dann Zwischenspeicher: immer die neueste Version, offline geht „Allein fahren“ trotzdem.
-const C = 'kk-v18', OK = u => u.origin === location.origin || u.hostname === 'cdn.jsdelivr.net';
+const C = 'kk-v19', OK = u => u.origin === location.origin || u.hostname === 'cdn.jsdelivr.net';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('kk-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || !OK(u)) return;

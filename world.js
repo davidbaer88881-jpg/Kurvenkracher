@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { head } from './kart.js?v=18';
-import { CHARS } from './data.js?v=18';
+import { head } from './kart.js?v=19';
+import { CHARS } from './data.js?v=19';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = c => new THREE.Color(c);
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
@@ -46,7 +46,7 @@ export function buildWorld(def, renderer) {
   // Steilkurven: Außenseite höher (RT.y = Steigung nach rechts)
   { const raw2 = curv.map(c => clamp(-c * 3.4, -.17, .17)); RT.forEach((q, i) => { let m = 0; for (let k = -14; k <= 14; k++) m += raw2[(i + k + N) % N]; q.y = m / 29; }); }
   const elev = i => inR(def.bridge, i / N) || (def.theme === 'neon' && P[i].y > 6.2), Yat = (i, L) => P[i].y + RT[i].y * L;
-  const ramps = def.ramp.map(f => ({ i: Math.round(f * N), n: Math.round(9 / step), h: 2.3 }));
+  const ramps = [...def.ramp.map(f => ({ i: Math.round(f * N), n: Math.round(9 / step), h: 2.3 })), ...(def.fly || []).map(f => ({ i: Math.round(f * N), n: Math.round(15 / step), h: 3.4, fly: 1 }))];
   const RW = W * .56; // halbe Rampenbreite: links und rechts bleibt Platz zum Vorbeifahren
   const rampH = s => { for (const r of ramps) { const d = s - r.i; if (d >= 0 && d < r.n) return r.h * (d / r.n) ** 1.25; } return 0; };
   const groundAt = (s, lat = 0) => { const i = Math.floor(s), f = s - i, a = P[(i % N + N) % N], b = P[((i + 1) % N + N) % N]; return a.y + (b.y - a.y) * f + (a.b0 = RT[(i % N + N) % N].y, a.b0 + (RT[((i + 1) % N + N) % N].y - a.b0) * f) * lat + (Math.abs(lat) <= RW ? rampH(((s % N) + N) % N) : 0); };
@@ -259,12 +259,17 @@ export function buildWorld(def, renderer) {
     const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const lm = new THREE.Mesh(ge, new THREE.MeshBasicMaterial({ vertexColors: true, side: 2, transparent: true, opacity: .62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); lm.renderOrder = 1; scene.add(lm); track.lineMesh = lm; }
   // Rampen
   const arT = (c1, c2) => canvas(128, 128, (x) => { x.fillStyle = c1; x.fillRect(0, 0, 128, 128); x.strokeStyle = c2; x.lineWidth = 22; for (const k of [-64, 0, 64, 128]) { x.beginPath(); x.moveTo(10, k + 54); x.lineTo(64, k + 10); x.lineTo(118, k + 54); x.stroke(); } });
-  for (const r of ramps) { const t = arT('#ff5a1f', '#ffe14a'); const hh = (i, k) => .06 + rampH(Math.min(k, r.i + r.n - .01)), sm = new THREE.MeshStandardMaterial({ color: '#7c2a12', side: 2, roughness: .7 }); for (const s of [-1, 1]) { ribbon([[Y(s * RW), Y(-.05), 0], [Y(s * RW), hh, 1]], sm, { a: r.i, b: r.i + r.n, cast: 1 }); ribbon([[Y(s * RW - .16), (i, k) => hh(i, k) + .03, 0], [Y(s * RW + .16), (i, k) => hh(i, k) + .03, 1]], curbM, { a: r.i, b: r.i + r.n, rep: 2 }); }
+  for (const r of ramps) { const t = r.fly ? arT('#0b63e5', '#7ff2ff') : arT('#ff5a1f', '#ffe14a'); const hh = (i, k) => .06 + rampH(Math.min(k, r.i + r.n - .01)), sm = new THREE.MeshStandardMaterial({ color: r.fly ? '#0a3f94' : '#7c2a12', side: 2, roughness: .7 }); for (const s of [-1, 1]) { ribbon([[Y(s * RW), Y(-.05), 0], [Y(s * RW), hh, 1]], sm, { a: r.i, b: r.i + r.n, cast: 1 }); ribbon([[Y(s * RW - .16), (i, k) => hh(i, k) + .03, 0], [Y(s * RW + .16), (i, k) => hh(i, k) + .03, 1]], curbM, { a: r.i, b: r.i + r.n, rep: 2 }); }
     ribbon([[Y(-RW), hh, 0], [Y(RW), hh, 2]], new THREE.MeshStandardMaterial({ map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: .35, roughness: .5 }), { a: r.i, b: r.i + r.n, rep: 4, cast: 1 });
-    const k = r.i + r.n, m = new THREE.Mesh(box(RW * 2, r.h, .2), new THREE.MeshStandardMaterial({ color: '#8a2f12' })); m.position.copy(P[k % N]); m.position.y += r.h / 2; m.rotation.y = Math.atan2(TG[k % N].x, TG[k % N].z); scene.add(m); }
+    const k = r.i + r.n, m = new THREE.Mesh(box(RW * 2, r.h, .2), new THREE.MeshStandardMaterial({ color: r.fly ? '#0a3f94' : '#8a2f12' })); m.position.copy(P[k % N]); m.position.y += r.h / 2; m.rotation.y = Math.atan2(TG[k % N].x, TG[k % N].z); scene.add(m); }
   // Turbofelder
   const padT = arT('#0b6bff', '#8ff6ff'), pads = [], padM = new THREE.MeshBasicMaterial({ map: padT, color: '#ffffff' }); anim.push(t => padT.offset.y = -t * 1.6);
   def.pads.forEach((f, k) => { const i = Math.round(f * N), n = Math.round(6 / step), lat = [-.45, .45, 0, -.3][k % 4] * W; pads.push({ i, n, lat, w: 2.4 }); ribbon([[Y(lat - 2.4), Y(.09), 0], [Y(lat + 2.4), Y(.09), 1]], padM, { a: i, b: i + n, rep: 3 }); });
+  // Flugabschnitt: Tor über der blauen Schanze, danach Ringe entlang der Flugbahn
+  track.rings = []; for (const r of ramps.filter(r => r.fly)) { const k = r.i + r.n, y0 = P[k % N].y + r.h; [[30, 0], [54, -.3], [78, .3], [100, 0]].forEach(([d, l]) => { const s = (k + d / step) % N, u = d / 34, p = at(s, l * W), y = Math.max(p.y + 3.6, y0 + 1.3 + 9.6 * u - 3.35 * u * u); track.rings.push({ s, lat: l * W, x: p.x, y, z: p.z }); });
+    const p = at(r.i % N, 0), a = Math.atan2(TG[r.i % N].x, TG[r.i % N].z), gt = canvas(1024, 192, (x, w, h) => { x.fillStyle = '#0b63e5'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = "italic 800 150px 'Barlow Condensed',Arial"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('FLUGZONE', w / 2, h / 2 + 8); x.strokeStyle = '#7ff2ff'; x.lineWidth = 20; for (const [q, m] of [[90, 1], [190, 1], [w - 90, -1], [w - 190, -1]]) { x.beginPath(); x.moveTo(q - 34, 140); x.lineTo(q, 52); x.lineTo(q + 34, 140); x.stroke(); } });
+    const G = new THREE.Group(), B = W + 1.6, bm = new THREE.MeshStandardMaterial({ map: gt, emissive: '#fff', emissiveMap: gt, emissiveIntensity: T.night ? .9 : .35, roughness: .5 }), pf = new THREE.MeshStandardMaterial({ color: '#eef1f6', roughness: .4 }); for (const s of [-1, 1]) { const m = new THREE.Mesh(cyl(.24, .3, 9.6, 14), pf); m.position.set(s * B, 4.4, 0); m.castShadow = true; G.add(m); } const m = new THREE.Mesh(box(B * 2 + .8, B * 2 / 5.6, .4), [pf, pf, pf, pf, bm, bm]); m.position.y = 9.4; m.castShadow = true; G.add(m); G.position.set(p.x, p.y, p.z); G.rotation.y = a + Math.PI; scene.add(G); }
+  { const rg = new THREE.TorusGeometry(3, .26, 12, 44), rm = new THREE.MeshStandardMaterial({ color: '#ffd31a', emissive: '#ff9a00', emissiveIntensity: 1.1, roughness: .25, metalness: .4 }); for (const r of track.rings) { const m = new THREE.Mesh(rg, rm), t = TG[Math.floor(r.s) % N]; m.position.set(r.x, r.y, r.z); m.rotation.y = Math.atan2(t.x, t.z); scene.add(m); r.me = m; anim.push(q => { const v = 1 + Math.sin(q * 3 + r.s) * .05; m.scale.set(v, v, 1); }); } }
   track.pads = pads; track.boxes = def.boxes.flatMap(f => { const n = 5; return Array.from({ length: n }, (_, k) => ({ s: Math.round(f * N), lat: (k - (n - 1) / 2) * W * .4 })); });
   track.gal = i => inR(def.gallery, i / N); track.sun = sunDir;
   // Akkus zum Einsammeln, auf der Fahrlinie
