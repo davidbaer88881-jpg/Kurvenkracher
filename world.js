@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { head } from './kart.js?v=16';
-import { CHARS } from './data.js?v=16';
+import { head } from './kart.js?v=17';
+import { CHARS } from './data.js?v=17';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = c => new THREE.Color(c);
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
