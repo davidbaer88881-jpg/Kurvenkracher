@@ -1,5 +1,5 @@
 // Konto, Coins, Tagesstrecke: Verbindung zur Datenbank. Ohne Internet oder ohne Konto läuft das Spiel normal weiter.
-export const AN = window.__AN ?? false; // Online erst an, wenn die Server-Funktionen freigegeben sind
+export const AN = window.__AN ?? true;
 const URL0 = window.__API || 'https://jrbfbvlwngvjzddfuesu.supabase.co/rest/v1/rpc/kk_api', KEY = 'sb_publishable_Oh8bUHeWTKHi1qyqZF9YiQ_WHXwReEa';
 const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 export { ls };
