@@ -1,5 +1,5 @@
 // Menüs auf dem großen Bildschirm: Start, Fahrer, Strecke, Einstellungen, Pause. Bedienbar mit Maus, Touch, Tastatur und Handy.
-import { CHARS, SLOT, TRACKS, CLASSES, REIFEN, FLUEGEL, bauen } from './data.js?v=29';
+import { CHARS, SLOT, TRACKS, CLASSES, REIFEN, FLUEGEL, bauen } from './data.js?v=30';
 const $ = (s, r = document) => r.querySelector(s);
 const DEF = { grafik: 'auto', filter: 16, sonne: 1, farbe: 1, blur: 1, anim: 1, vibr: 1, autod: 1, tipps: 1, kam: 1, drift: 'normal', musik: 2, klang: 2, runden: 3, items: 'normal', cpu: 1, gegner: 1, linie: 1, pfeil: 1, hilfe: 1 };
 export const SET = { ...DEF }; try { Object.assign(SET, JSON.parse(localStorage.getItem('kk-set') || '{}')); if (!localStorage.getItem('kk-drift29')) { SET.autod = 1; localStorage.setItem('kk-drift29', '1'); } } catch {}

@@ -16,8 +16,10 @@ async function relays(subs, onMsg, onUp) {
   } catch {} }); return cs;
 }
 // Direkte Leitung (WebRTC). Angebot und Antwort laufen über die Vermittler, danach geht jede Lenkbewegung ohne Umweg durchs WLAN.
-const ICE = () => ({ iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] });
-const fertig = pc => new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); const t = setTimeout(r, 1200); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); });
+const ICE = () => ({ iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }], iceCandidatePoolSize: 1 });
+// Adressen einzeln nachreichen, sobald sie gefunden sind: Verbindung steht schneller, und späte Adressen (iPhone) gehen nicht verloren
+const nachreichen = (pc, raus) => { pc.onicecandidate = e => { if (e.candidate) raus(e.candidate.toJSON()); }; };
+const annehmen = (pc, warte) => ({ neu(c) { if (pc.remoteDescription) pc.addIceCandidate(c).catch(() => {}); else warte.push(c); }, los() { for (const c of warte.splice(0)) pc.addIceCandidate(c).catch(() => {}); } });
 const inClaude = () => !!(window.claude && window.claude.use);
 const timeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
 function script(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); }); }
@@ -42,12 +44,12 @@ export async function hostNet() {
     let code = null; try { code = sessionStorage.getItem('kk-code'); } catch {}
     if (!/^[A-Z]{4}$/.test(code || '')) { const abc = 'ABCDEFGHJKLMNPRSTUVWXYZ'; code = Array.from({ length: 4 }, () => abc[Math.random() * abc.length | 0]).join(''); try { sessionStorage.setItem('kk-code', code); } catch {} }
     const base = 'kurvenkracher/v2/' + code, conns = new Map(), via = new Map(); let up, cs = [], beat = 0; const ready = new Promise(r => up = r);
-    const dcs = new Map(), alt = new Map();
+    const dcs = new Map(), alt = new Map(), eis = new Map(), an = (t, o) => { const j = JSON.stringify(o); cs.forEach(c => { if (c?.connected) c.publish(base + t, j, { qos: 0 }); }); };
     const got = (d, way) => { const id = String(d.pid || '').slice(0, 12); if (!id) return; const o = pads.get(id); if (o && +d.t < o.t) return; pads.set(id, { st: d, t: +d.t || 0, seen: performance.now() }); via.set(id, way); };
     // Antwort auf das Verbindungsangebot eines Handys; jedes Angebot nur einmal, egal über wie viele Vermittler es kommt
-    const angebot = async d => { const id = String(d.pid || '').slice(0, 12), nr = String(d.nr || ''); if (!id || !nr || typeof d.sdp !== 'string' || alt.get(id) === nr || typeof RTCPeerConnection === 'undefined') return; alt.set(id, nr); try {
-      const pc = new RTCPeerConnection(ICE()); pc.ondatachannel = e => { const c = e.channel; c.onopen = () => { const v = dcs.get(id); dcs.set(id, { c, pc }); if (v && v.pc !== pc) try { v.pc.close(); } catch {} }; c.onmessage = m => got(parse(m.data), 'direkt'); c.onclose = () => { if (dcs.get(id)?.c === c) dcs.delete(id); try { pc.close(); } catch {} }; };
-      await pc.setRemoteDescription({ type: 'offer', sdp: d.sdp }); await pc.setLocalDescription(await pc.createAnswer()); await fertig(pc); const j = JSON.stringify({ nr, sdp: pc.localDescription.sdp }); cs.forEach(c => { if (c?.connected) c.publish(base + '/a/' + id, j, { qos: 0 }); }); setTimeout(() => { if (dcs.get(id)?.pc !== pc) try { pc.close(); } catch {} }, 20000);
+    const angebot = async d => { const id = String(d.pid || '').slice(0, 12), nr = String(d.nr || ''); if (d.c && typeof d.c === 'object') { let e = eis.get(id); if (!e || e.nr !== nr) { if (alt.get(id) === nr) return; eis.set(id, e = { nr, w: [] }); } e.a ? e.a.neu(d.c) : e.w.push(d.c); return; } if (!id || !nr || typeof d.sdp !== 'string' || alt.get(id) === nr || typeof RTCPeerConnection === 'undefined') return; alt.set(id, nr); try {
+      const pc = new RTCPeerConnection(ICE()), v0 = eis.get(id), e0 = { nr, w: v0?.nr === nr ? v0.w : [] }; e0.a = annehmen(pc, e0.w); eis.set(id, e0); nachreichen(pc, c => an('/a/' + id, { nr, c })); pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { if (dcs.get(id)?.pc === pc) dcs.delete(id); try { pc.close(); } catch {} } }; pc.ondatachannel = e => { const c = e.channel; c.onopen = () => { const v = dcs.get(id); dcs.set(id, { c, pc }); if (v && v.pc !== pc) try { v.pc.close(); } catch {} }; c.onmessage = m => got(parse(m.data), 'direkt'); c.onclose = () => { if (dcs.get(id)?.c === c) dcs.delete(id); try { pc.close(); } catch {} }; };
+      await pc.setRemoteDescription({ type: 'offer', sdp: d.sdp }); e0.a.los(); const aw = await pc.createAnswer(); await pc.setLocalDescription(aw); an('/a/' + id, { nr, sdp: aw.sdp }); setTimeout(() => { if (dcs.get(id)?.pc !== pc) try { pc.close(); } catch {} }, 20000);
     } catch {} };
     relays([base + '/p/+', base + '/s/+'], (t, d, nr) => t.startsWith(base + '/s/') ? angebot(d) : got(d, nr), () => up(true)).then(c => cs = c);
     (async () => { try {
@@ -89,22 +91,30 @@ export async function padNet(code, onState, onLink, pid = '') {
     return { send(st) { room.presence({ role: 'pad', ...st }).catch(() => {}); } };
   }
   if (m === 'peer') {
-    const base = 'kurvenkracher/v2/' + code, heard = {}, now = () => performance.now(), fresh = w => heard[w] && now() - heard[w] < 2600; let conn = null, peer = null, cs = [], lastR = 0, link = '', t0 = now(), stopped = false;
-    const setL = l => { if (l !== link) onLink(link = l); }, spaet = {}, ping = { ms: null }; let q0 = 0, tq = 0, dc = null, dpc = null, off = '';
+    const base = 'kurvenkracher/v2/' + code, heard = {}, now = () => performance.now(), fresh = w => heard[w] && now() - heard[w] < 2600, flott = () => heard.direkt && now() - heard.direkt < 280; /* direkt gilt nur, solange dort wirklich etwas ankommt */ let conn = null, peer = null, cs = [], lastR = 0, link = '', t0 = now(), stopped = false;
+    const setL = l => { if (l !== link) onLink(link = l); }, spaet = {}, ping = { ms: null }; let q0 = 0, tq = 0, dc = null, dpc = null, off = '', eA = null, tb = 0;
     // Alte Zustände verwerfen; dabei merken, welcher Vermittler am schnellsten liefert
     const hear = (d, w) => { if (stopped) return; d = obj(d); heard[w] = now(); setL('da'); const q = +d.q || 0; if (q > q0) { q0 = q; tq = now(); if (w !== 'direkt') spaet[w] = (spaet[w] ?? 0) * .8; } else { if (q === q0 && w !== 'direkt') spaet[w] = (spaet[w] ?? 60) * .8 + (now() - tq) * .2; if (q) return; }
       const f = d.fb?.[pid]; if (f?.et) { const v = Math.max(0, Date.now() - f.et - (f.eh || 0)); ping.ms = ping.ms == null ? v : ping.ms * .85 + v * .15; } onState(d, null); };
-    const bieten = async () => { if (stopped || !pid || typeof RTCPeerConnection === 'undefined' || dc?.readyState === 'open' || !cs.some(c => c?.connected)) return; try { dpc?.close(); } catch {} try {
-      const pc = dpc = new RTCPeerConnection(ICE()), c = pc.createDataChannel('k', { ordered: false, maxRetransmits: 0 }), nr = off = Math.random().toString(36).slice(2, 10); c.onopen = () => { dc = c; heard.direkt = now(); }; c.onmessage = m => hear(parse(m.data), 'direkt'); c.onclose = () => { if (dc === c) dc = null; };
-      await pc.setLocalDescription(await pc.createOffer()); await fertig(pc); if (off !== nr || stopped) return; const j = JSON.stringify({ pid, nr, sdp: pc.localDescription.sdp }); cs.forEach(c => { if (c?.connected) c.publish(base + '/s/' + pid, j, { qos: 0 }); });
+    const an = (t, o) => { const j = JSON.stringify(o); cs.forEach(c => { if (c?.connected) c.publish(base + t, j, { qos: 0 }); }); };
+    const bieten = async () => { if (stopped || !pid || typeof RTCPeerConnection === 'undefined' || (dc?.readyState === 'open' && fresh('direkt')) || !cs.some(c => c?.connected)) return; tb = now(); try { dpc?.close(); } catch {} try {
+      const pc = dpc = new RTCPeerConnection(ICE()), c = pc.createDataChannel('k', { ordered: false, maxRetransmits: 0 }), nr = off = Math.random().toString(36).slice(2, 10); eA = annehmen(pc, []); c.onopen = () => { dc = c; heard.direkt = now(); }; c.onmessage = m => hear(parse(m.data), 'direkt'); c.onclose = () => { if (dc === c) dc = null; };
+      nachreichen(pc, k => { if (off === nr) an('/s/' + pid, { pid, nr, c: k }); }); pc.onconnectionstatechange = () => { if (pc === dpc && pc.connectionState === 'failed') { dc = null; setTimeout(bieten, 300); } };
+      const o = await pc.createOffer(); await pc.setLocalDescription(o); if (off === nr && !stopped) an('/s/' + pid, { pid, nr, sdp: o.sdp });
     } catch {} };
-    const antwort = d => { if (d.nr === off && dpc?.signalingState === 'have-local-offer' && typeof d.sdp === 'string') dpc.setRemoteDescription({ type: 'answer', sdp: d.sdp }).catch(() => {}); };
-    setL('suche'); let bald = 0; relays([base + '/h', base + '/a/' + pid], (t, d, nr) => { if (t !== base + '/h') return antwort(d); if (!fresh('direkt')) hear(d, nr); else heard[nr] = now(); if (!bald) { bald = 1; bieten(); } }).then(c => { if (stopped) c.forEach(x => x.end(true)); else cs = c; });
-    const join = () => { if (stopped || !peer || !peer.open || fresh('direkt')) return; try { conn?.close(); } catch {} const c = conn = peer.connect('kurvenkracher-' + code, { reliable: false, serialization: 'json' }); if (!c) return; c.on('data', d => { if (c === conn) hear(d, 'direkt'); }); c.on('error', () => {}); };
+    const antwort = d => { if (d.nr !== off || !dpc) return; if (d.c) return eA.neu(d.c); if (dpc.signalingState === 'have-local-offer' && typeof d.sdp === 'string') dpc.setRemoteDescription({ type: 'answer', sdp: d.sdp }).then(() => eA.los()).catch(() => {}); };
+    // Handy war gesperrt oder kurz in einer anderen App: sofort neu verbinden statt auf Zeitüberschreitungen zu warten
+    const wach = () => { if (stopped || document.hidden) return; cs.forEach(c => { try { if (!c.connected) c.reconnect(); } catch {} }); setTimeout(() => { if (!flott()) { dc = null; bieten(); } }, 900); }; document.addEventListener('visibilitychange', wach); addEventListener('online', wach);
+    setL('suche'); let bald = 0; relays([base + '/h', base + '/a/' + pid], (t, d, nr) => { if (t !== base + '/h') return antwort(d); if (!flott()) hear(d, nr); else heard[nr] = now(); if (!bald) { bald = 1; bieten(); } }).then(c => { if (stopped) c.forEach(x => x.end(true)); else cs = c; });
+    const join = () => { if (stopped || !peer || !peer.open || fresh('direkt') || now() - tb0 < 6000) return; try { conn?.close(); } catch {} const c = conn = peer.connect('kurvenkracher-' + code, { reliable: false, serialization: 'json' }); if (!c) return; c.on('data', d => { if (c === conn) hear(d, 'direkt'); }); c.on('error', () => {}); };
     (async () => { try { if (!window.Peer) await script(PEERJS); if (stopped) return; peer = new window.Peer(window.__PEER || {}); peer.on('open', join); peer.on('error', () => {}); peer.on('disconnected', () => setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch {} }, 1500)); } catch {} })();
-    let tj = now(); const iv = setInterval(() => { const any = Object.keys(heard).some(fresh); if (any) t0 = now(); else setL(now() - t0 > 12000 ? 'code' : heard.direkt || Object.keys(heard).length ? 'warte' : 'suche'); if (!fresh('direkt') && now() - tj > 5000) { tj = now(); if (bald) bieten(); join(); } }, 500);
-    return { ping: () => ping.ms, way: () => fresh('direkt') ? 'direkt' : Object.keys(heard).some(fresh) ? 'vermittelt' : '', close() { stopped = true; clearInterval(iv); try { peer?.destroy(); } catch {} try { dpc?.close(); } catch {} cs.forEach(c => c.end(true)); },
-      send(st) { const m = { ...st, t: Date.now() }; if (fresh('direkt') && dc?.readyState === 'open') { try { if (dc.bufferedAmount < 3000) dc.send(JSON.stringify(m)); return; } catch {} } if (fresh('direkt') && conn?.open) { try { conn.send(m); return; } catch {} } if (now() - lastR < 28) return false; lastR = now(); let sent = false; const live = cs.map((c, nr) => nr).filter(nr => cs[nr]?.connected && fresh(nr)).sort((a, b) => (spaet[a] ?? 999) - (spaet[b] ?? 999))[0] ?? -1; cs.forEach((c, nr) => { if (c?.connected && (live < 0 || nr === live)) { c.publish(base + '/p/' + st.pid, JSON.stringify(m), { qos: 0 }); sent = true; } }); return sent; } };
+    const tb0 = now(); let tj = now(); const iv = setInterval(() => { const any = Object.keys(heard).some(fresh); if (any) t0 = now(); else setL(now() - t0 > 12000 ? 'code' : heard.direkt || Object.keys(heard).length ? 'warte' : 'suche'); if (!fresh('direkt') && now() - tj > 3000) { tj = now(); const st = dpc?.connectionState; if (bald && now() - tb > (st === 'connecting' || st === 'new' ? 11000 : 2500)) bieten(); join(); } }, 500);
+    return { ping: () => ping.ms, way: () => flott() ? 'direkt' : Object.keys(heard).some(fresh) ? 'vermittelt' : '', close() { stopped = true; clearInterval(iv); document.removeEventListener('visibilitychange', wach); removeEventListener('online', wach); try { peer?.destroy(); } catch {} try { dpc?.close(); } catch {} cs.forEach(c => c.end(true)); },
+      send(st) { const m = { ...st, t: Date.now() }; const js = JSON.stringify(m), gut = flott(); let raus = false;
+        if (dc?.readyState === 'open') { try { if (dc.bufferedAmount < 3000) dc.send(js); raus = true; } catch {} } else if (conn?.open) { try { conn.send(m); raus = true; } catch {} }
+        if (raus && gut) return; // Hakt die direkte Leitung, geht dasselbe sofort zusätzlich über das Internet
+        if (now() - lastR < 28) return raus ? undefined : false; lastR = now(); let sent = raus; const L = cs.map((c, nr) => nr).filter(nr => cs[nr]?.connected), live = L.filter(fresh).sort((a, b) => (spaet[a] ?? 999) - (spaet[b] ?? 999)).slice(0, 2);
+        for (const nr of live.length ? live : L) { cs[nr].publish(base + '/p/' + st.pid, js, { qos: 0 }); sent = true; } return sent; } };
   }
   const bc = new BroadcastChannel('kurvenkracher'), id = 'p' + Math.random().toString(36).slice(2, 8);
   onLink('warte');

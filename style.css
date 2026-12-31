@@ -226,3 +226,8 @@ kbd{display:inline-block;font:700 .82em/1.25 Barlow,sans-serif;background:#fff;c
 .form1 a{color:inherit}.tor .start{font-size:30px}
 @media(orientation:portrait),(max-width:820px){.tor{grid-template-columns:minmax(0,1fr);grid-template-rows:24vh minmax(0,1fr)}.tbild{clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}.tbild img{object-position:50% 22%}.tor .inh{align-content:start;max-width:none;padding-top:10px}.tor .logo{font-size:44px}}
 @media(max-height:480px) and (orientation:landscape){.tor{grid-template-rows:none;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}.tor .logo{display:none}.tor .inh{align-content:start}}
+/* Kurvenpfeile ganz oben, Tipps rücken darunter */
+.hud .turn{top:2.2cqh}.hud .turn svg{width:min(17cqh,12cqw)}#huds:not(.n1) .hud .turn{top:1.6cqh}.touching .hud .turn,.touching .hud:has(.duell) .turn{top:calc(3cqh + 54px)}.hud .tipp{transition:top .15s}#huds .hud:has(.turn.on) .tipp{top:25cqh}.touching #huds .hud:has(.turn.on) .tipp,#huds.touching .hud:has(.turn.on) .tipp{top:calc(27cqh + 54px)}
+.phin{margin:0;font-size:15px;line-height:1.35;color:inherit;opacity:.85}
+/* Handy quer: Pfeil neben der Pause-Taste, damit er nichts verdeckt */
+.touching .hud .turn,.touching .hud:has(.duell) .turn{left:calc(50% + 78px);top:1.5cqh}.touching .hud .turn b{display:none}.touching #huds .hud:has(.turn.on) .tipp,#huds.touching .hud:has(.turn.on) .tipp{top:calc(8cqh + 54px)}
