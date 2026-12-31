@@ -6,7 +6,7 @@
 <meta name="description" content="Kart-Rennen im Browser: jeden Tag eine neue Strecke mit Weltrangliste, oder zu viert an einem Bildschirm mit dem Handy als Lenkrad.">
 <meta property="og:title" content="Kurvenkracher"><meta property="og:description" content="Jeden Tag eine neue Strecke. Wer ist heute der Schnellste?"><meta property="og:image" content="https://davidbaer88881-jpg.github.io/Kurvenkracher/img/teilen.jpg"><meta property="og:type" content="website"><meta property="og:url" content="https://davidbaer88881-jpg.github.io/Kurvenkracher/">
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><link rel="icon" href="img/app-192.png">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head><body>
 <main id="app" class="home">
@@ -17,13 +17,13 @@
 <script type="module">
 const app = document.getElementById('app'), LINK = '';
 const fail = e => { console.error(e); const p = document.getElementById('err') || app; p.textContent = 'Das Spiel konnte nicht laden. Prüfe das Internet und lade die Seite neu.'; };
-const host = (solo, on) => { app.querySelectorAll('button').forEach(b => b.disabled = true); import('./audio.js?v=26').then(a => a.audio.init()); if (innerWidth > 0) document.documentElement.requestFullscreen?.().catch(() => {}); import('./game.js?v=26').then(m => m.startGame(app, { solo, on, link: LINK })).catch(fail); };
-const pad = () => { import('./audio.js?v=26').then(a => a.audio.music(null)); return import('./pad.js?v=26').then(m => m.startPad(app)).catch(fail); };
+const host = (solo, on) => { app.querySelectorAll('button').forEach(b => b.disabled = true); import('./audio.js?v=27').then(a => a.audio.init()); if (innerWidth > 0) document.documentElement.requestFullscreen?.().catch(() => {}); import('./game.js?v=27').then(m => m.startGame(app, { solo, on, link: LINK })).catch(fail); };
+const pad = () => { import('./audio.js?v=27').then(a => a.audio.music(null)); return import('./pad.js?v=27').then(m => m.startPad(app)).catch(fail); };
 // Installieren: Android, Windows, Mac über den Browser-Dialog, iPhone und iPad über das Teilen-Menü
 if (location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('sw.js').catch(() => {});
 { const b = document.getElementById('b-app'), t = document.getElementById('app-hilfe'), drin = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); let ev = null;
   if (!drin) { b.hidden = false; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = window.__inst = e; }); addEventListener('appinstalled', () => { b.hidden = true; t.hidden = true; });
     b.onclick = async () => { if (ev) { ev.prompt(); await ev.userChoice; ev = null; return; } t.hidden = false; t.textContent = ios ? 'In Safari unten auf Teilen tippen, dann „Zum Home-Bildschirm“.' : 'Im Browsermenü (drei Punkte) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.'; }; } }
 if (new URLSearchParams(location.search).has('r') || location.hash === '#handy') pad();
-else { document.getElementById('b-host').onclick = () => host(false); document.getElementById('b-solo').onclick = () => host(true); document.getElementById('b-pad').onclick = pad; import('./online.js?v=26').then(m => m.hub(app, on => host(true, on))).catch(console.error); }
+else { document.getElementById('b-host').onclick = () => host(false); document.getElementById('b-solo').onclick = () => host(true); document.getElementById('b-pad').onclick = pad; import('./online.js?v=27').then(m => m.hub(app, on => host(true, on))).catch(console.error); }
 </script></body></html>

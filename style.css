@@ -220,3 +220,4 @@ kbd{display:inline-block;font:700 .82em/1.25 Barlow,sans-serif;background:#fff;c
 .sag{white-space:normal;text-align:center;width:max-content}
 .fuss{display:flex;align-items:center;gap:18px}.ton{background:none;color:#55575e;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:0;min-height:44px}
 .hub .tagk{margin-top:auto}
+@media(orientation:portrait),(max-width:820px){#app.home{overflow:hidden auto;background:#fff;display:flex;flex-direction:column}.home .slab{flex:1 0 auto}}
