@@ -233,3 +233,14 @@ kbd{display:inline-block;font:700 .82em/1.25 Barlow,sans-serif;background:#fff;c
 .touching .hud .turn,.touching .hud:has(.duell) .turn{left:calc(50% + 78px);top:1.5cqh}.touching .hud .turn b{display:none}.touching #huds .hud:has(.turn.on) .tipp,#huds.touching .hud:has(.turn.on) .tipp{top:calc(8cqh + 54px)}
 
 .lahm{font:700 .72em var(--disp);background:#ffc21a;color:#17142b;padding:.15em .6em;border-radius:5px;white-space:nowrap}.lahm:empty{display:none}
+
+.hero .hg{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity 1s}.hero .hg.da{opacity:1}
+.live #pbtn,.live .hint,.live #huds,.still #mid,.still #load,.still #ui{display:none!important}
+.tvb{position:absolute;inset:0;pointer-events:none;color:#fff;font:italic 800 clamp(15px,2.5vh,26px)/1 var(--disp);transition:opacity .3s}.tvb.zu>:not(.tva){opacity:0}
+.tvk{position:absolute;left:max(2.4vw,env(safe-area-inset-left));top:max(2.6vh,env(safe-area-inset-top));display:flex;align-items:center;gap:.6em;text-shadow:0 1px 5px #000}.tvk b{background:#e3241b;padding:.28em .6em;text-shadow:none}
+.tvb ol{position:absolute;left:max(2.4vw,env(safe-area-inset-left));top:calc(max(2.6vh,env(safe-area-inset-top)) + 2.4em);margin:0;padding:0;list-style:none;background:rgba(22,23,26,.62);min-width:8.6em}.tvb li{display:grid;grid-template-columns:1em 1.7em 1fr;gap:.45em;align-items:center;padding:.16em .7em .16em .5em}.tvb li img{width:1.7em;height:1.7em;object-fit:contain}.tvb li.an{background:#fff;color:#17142b}
+.tvn{position:absolute;left:50%;bottom:max(4vh,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;font-size:1.5em;background:#fff;color:#17142b;padding:.28em .8em}.tvn:empty{display:none}.tvn b{color:#e3241b}
+.tva{position:absolute;right:max(2.4vw,env(safe-area-inset-right));top:max(2.6vh,env(safe-area-inset-top));display:flex;gap:10px;pointer-events:auto;z-index:5}.tva button{font:700 clamp(14px,2vh,19px)/1 Barlow,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:6px;background:rgba(22,23,26,.72);color:#fff;cursor:pointer}.tva .ex{background:#e3241b}
+.tvw{font:700 clamp(15px,2.4vh,22px) Barlow,sans-serif;color:#55575e;margin:0}
+@media(orientation:portrait){.tva{top:auto;bottom:max(20px,env(safe-area-inset-bottom));left:16px;right:16px}.tva button{flex:1}.tvn{bottom:96px}}
+@media(orientation:portrait){.tvb ol{font-size:13px}}
