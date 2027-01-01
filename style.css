@@ -231,3 +231,5 @@ kbd{display:inline-block;font:700 .82em/1.25 Barlow,sans-serif;background:#fff;c
 .phin{margin:0;font-size:15px;line-height:1.35;color:inherit;opacity:.85}
 /* Handy quer: Pfeil neben der Pause-Taste, damit er nichts verdeckt */
 .touching .hud .turn,.touching .hud:has(.duell) .turn{left:calc(50% + 78px);top:1.5cqh}.touching .hud .turn b{display:none}.touching #huds .hud:has(.turn.on) .tipp,#huds.touching .hud:has(.turn.on) .tipp{top:calc(8cqh + 54px)}
+
+.lahm{font:700 .72em var(--disp);background:#ffc21a;color:#17142b;padding:.15em .6em;border-radius:5px;white-space:nowrap}.lahm:empty{display:none}

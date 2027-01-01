@@ -1,6 +1,6 @@
-import { CHARS, ITEMS, SLOT, REIFEN, FLUEGEL } from './data.js?v=32';
-import { padNet, mode } from './net.js?v=32';
-import { K, AN, api, anmelden, deko } from './konto.js?v=32';
+import { CHARS, ITEMS, SLOT, REIFEN, FLUEGEL } from './data.js?v=33';
+import { padNet, mode } from './net.js?v=33';
+import { K, AN, api, anmelden, deko } from './konto.js?v=33';
 const $ = (s, r = document) => r.querySelector(s), store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 // Vibration je Ereignis. iPhones haben dafür keine Schnittstelle, daher drei Wege:
 // 1. Knöpfe tragen einen unsichtbaren Schalter (input switch): Das Tippen darauf tickt immer.
@@ -67,6 +67,6 @@ export function startPad(app) {
   const connect = async c => { try { net = await padNet(c, state, onLink, pid); } catch { show('Verbindung fehlgeschlagen. Lade die Seite neu.'); } };
   if (m === 'peer' && !code0) { $('.pcode').hidden = false; show('Code eingeben'); } else connect(code0.toUpperCase());
   $('.pcode').onsubmit = e => { e.preventDefault(); const c = $('#kk-code').value.trim().toUpperCase(); if (c.length === 4) { net?.close?.(); net = null; connect(c); } };
-  let last = '', t0 = 0, tz = 0; const raus = () => { if (!net) return; const s = C.st, o = { pid, nm: nameI.value.slice(0, 10), c: ch, t: teil.t, w: teil.w, a: ad.checked ? 1 : 0, x: s.x, d: s.d, b: s.b, g: auto.checked ? 1 : s.g, n: s.n, h: help.checked ? 1 : 0, go, nv, nd, pa, lk: dk.lk, sp: dk.sp, tn: dk.tn.join('') }, j = JSON.stringify(o), n = performance.now(); const dir = net.way?.() === 'direkt'; if (n - tz < (m === 'room' ? 30 : dir ? 7 : 0)) return; /* Direkt wird alle 40 ms wiederholt: Ein verlorenes Paket fällt dann nicht auf */ if (j !== last || (n - t0 > (m !== 'peer' ? 600 : dir ? 40 : 250))) { tz = n; if (net.send(m === 'room' ? { ...o, k: Math.round(n / 1000) } : o) !== false) { last = j; t0 = n; } } }; setInterval(raus, m === 'room' ? 33 : 12); C.neu = m === 'room' ? null : raus;
+  let last = '', t0 = 0, tz = 0, pgr = -1; setInterval(() => { const w = net?.way?.(), p = net?.ping?.(); pgr = !w || p == null ? -1 : Math.round(p / 10) * 10 + (w === 'direkt' ? 0 : 1); }, 500); const raus = () => { if (!net) return; const s = C.st, o = { pid, nm: nameI.value.slice(0, 10), c: ch, t: teil.t, w: teil.w, a: ad.checked ? 1 : 0, x: s.x, d: s.d, b: s.b, g: auto.checked ? 1 : s.g, n: s.n, h: help.checked ? 1 : 0, go, nv, nd, pa, lk: dk.lk, sp: dk.sp, tn: dk.tn.join(''), pg: pgr }, j = JSON.stringify(o), n = performance.now(); const dir = net.way?.() === 'direkt'; if (n - tz < (m === 'room' ? 30 : dir ? 7 : 0)) return; /* Direkt wird alle 40 ms wiederholt: Ein verlorenes Paket fällt dann nicht auf */ if (j !== last || (n - t0 > (m !== 'peer' ? 600 : dir ? 25 : 250))) { tz = n; if (net.send(m === 'room' ? { ...o, k: Math.round(n / 1000) } : o) !== false) { last = j; t0 = n; } } }; setInterval(raus, m === 'room' ? 33 : 12); C.neu = m === 'room' ? null : raus;
   let wv = 0; setInterval(() => { const e = $('.pweg'); if (!e || m !== 'peer') return; const w = net?.way?.(), p = net?.ping?.(); wv = w === 'vermittelt' ? wv + 1 : 0; $('.phin').hidden = wv < 14; e.hidden = !w; if (w) { e.textContent = (w === 'direkt' ? 'Direkt verbunden' : 'Über Internet') + (p == null ? '' : ` · ${Math.round(p)} ms`); e.dataset.q = p == null || p < 60 ? 0 : p < 130 ? 1 : 2; } }, 700);
 }
