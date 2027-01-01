@@ -6,7 +6,7 @@
 <meta name="description" content="Kart-Rennen im Browser: jeden Tag eine neue Strecke mit Weltrangliste, oder zu viert an einem Bildschirm mit dem Handy als Lenkrad.">
 <meta property="og:title" content="Kurvenkracher"><meta property="og:description" content="Jeden Tag eine neue Strecke. Wer ist heute der Schnellste?"><meta property="og:image" content="https://davidbaer88881-jpg.github.io/Kurvenkracher/img/teilen.jpg"><meta property="og:type" content="website"><meta property="og:url" content="https://davidbaer88881-jpg.github.io/Kurvenkracher/">
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><link rel="icon" href="img/app-192.png">
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head><body>
 <main id="app" class="home">
@@ -17,19 +17,19 @@
 <script type="module">
 const app = document.getElementById('app'), LINK = '', Q = new URLSearchParams(location.search); let hg = null;
 const fail = e => { console.error(e); const p = document.getElementById('err') || app; p.textContent = 'Das Spiel konnte nicht laden. Prüfe das Internet und lade die Seite neu.'; };
-const host = (solo, on, live) => { hg?.remove(); app.querySelectorAll('button').forEach(b => b.disabled = true); import('./audio.js?v=35').then(a => a.audio.init()); if (innerWidth > 0) document.documentElement.requestFullscreen?.().catch(() => {}); import('./game.js?v=35').then(m => m.startGame(app, { solo, on, live, link: LINK })).catch(fail); };
-const pad = () => { import('./audio.js?v=35').then(a => a.audio.music(null)); return import('./pad.js?v=35').then(m => m.startPad(app)).catch(fail); };
+const host = (solo, on, live) => { hg?.remove(); app.querySelectorAll('button').forEach(b => b.disabled = true); import('./audio.js?v=36').then(a => a.audio.init()); if (innerWidth > 0) document.documentElement.requestFullscreen?.().catch(() => {}); import('./game.js?v=36').then(m => m.startGame(app, { solo, on, live, link: LINK })).catch(fail); };
+const pad = () => { import('./audio.js?v=36').then(a => a.audio.music(null)); return import('./pad.js?v=36').then(m => m.startPad(app)).catch(fail); };
 // Installieren: Android, Windows, Mac über den Browser-Dialog, iPhone und iPad über das Teilen-Menü
 if (location.protocol === 'https:' || location.hostname === 'localhost') Q.get('live') === 'still' || navigator.serviceWorker?.register('sw.js').catch(() => {});
 { const b = document.getElementById('b-app'), t = document.getElementById('app-hilfe'), drin = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); let ev = null;
   if (!drin) { b.hidden = false; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = window.__inst = e; }); addEventListener('appinstalled', () => { b.hidden = true; t.hidden = true; });
     b.onclick = async () => { if (ev) { ev.prompt(); await ev.userChoice; ev = null; return; } t.hidden = false; t.textContent = ios ? 'In Safari unten auf Teilen tippen, dann „Zum Home-Bildschirm“.' : 'Im Browsermenü (drei Punkte) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.'; }; } }
-const tuer = f => import('./online.js?v=35').then(m => m.tor(app, f)).catch(fail);
+const tuer = f => import('./online.js?v=36').then(m => m.tor(app, f)).catch(fail);
 if (Q.has('live')) { host(true, null, Q.get('live') === 'still' ? 'still' : 'an'); }
 else if (/^[A-Za-z]{4}$/.test(Q.get('raum') || '')) tuer(() => host(true));
 else if (Q.has('r') || location.hash === '#handy') tuer(pad);
 else { document.getElementById('b-host').onclick = () => tuer(() => host(false)); document.getElementById('b-solo').onclick = () => tuer(() => host(true)); document.getElementById('b-pad').onclick = () => { hg?.remove(); hg = null; tuer(pad); }; document.getElementById('b-live').onclick = () => host(true, null, 'an');
   // Großer Bildschirm: Hinter dem Startmenü läuft ein echtes Rennen. Ist ein Gerät dabei einmal abgestürzt, bleibt dort das Bild.
   try { if (matchMedia('(pointer:fine) and (min-width:900px)').matches && !navigator.connection?.saveData && localStorage.getItem('kk-hg') !== '1') setTimeout(() => { if (!app.classList.contains('home') || app.querySelector('button:disabled')) return; localStorage.setItem('kk-hg', '1'); const h = hg = document.createElement('iframe'); h.className = 'hg'; h.src = './?live=still'; h.tabIndex = -1; h.setAttribute('aria-hidden', 'true'); app.querySelector('.hero').append(h); addEventListener('message', e => { if (e.source === h.contentWindow && e.data === 'kk-live') { h.classList.add('da'); localStorage.removeItem('kk-hg'); } }); addEventListener('pagehide', () => localStorage.removeItem('kk-hg')); }, 1200); } catch {}
-  import('./online.js?v=35').then(m => m.hub(app, on => host(true, on))).catch(console.error); }
+  import('./online.js?v=36').then(m => m.hub(app, on => host(true, on))).catch(console.error); }
 </script></body></html>

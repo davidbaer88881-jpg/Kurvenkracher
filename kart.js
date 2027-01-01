@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { part, merge } from './world.js?v=35';
-import { kopf, koerper } from './figur.js?v=35';
+import { part, merge } from './world.js?v=36';
+import { kopf, koerper } from './figur.js?v=36';
 const cyl = (a, b, h, s = 16) => new THREE.CylinderGeometry(a, b, h, s), sph = (r, a = r < .15 ? 10 : 16, b = r < .15 ? 7 : 11) => new THREE.SphereGeometry(r, a, b), rb = (x, y, z, r = .1) => (Math.min(x, y, z) < .13 ? new THREE.BoxGeometry(x, y, z) : new RoundedBoxGeometry(x, y, z, 2, Math.min(r, x / 2, y / 2, z / 2))), cone = (r, h, s = 14) => new THREE.ConeGeometry(r, h, s), H = Math.PI / 2;
 const M = {
   soft: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .62, sheen: .5, sheenRoughness: .5 }),
@@ -98,7 +98,7 @@ export function makeKart(c, slotColor, rt = 0, fw = 0) {
   g.traverse(o => { if (o.isMesh && o !== bubble && o !== blob && o.material.isMeshStandardMaterial) o.receiveShadow = true; });
   const tri = o => (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; let n = 0; g.traverse(o => { if (o.isMesh) n += tri(o); });
   const lack = [M.paint, M.chrome].map((o, i) => { const n = o.clone(); n.envMapIntensity = i ? 1.15 : 1.0; if (!i) flitter(n); g.traverse(q => { if (q.isMesh && q.material === o) q.material = n; }); return n; });
-  return { fein, lack, fly, g, rig, body, driver, head: hd, wheels, bubble, blob, shadow, tris: n };
+  const mittel = []; for (const w of wheels) w.sp.traverse(o => { if (o.isMesh && o.visible && (o.material === lack[1] || o.material.map || o.material === lack[0])) mittel.push(o); }); return { fein, mittel, lack, fly, g, rig, body, driver, head: hd, wheels, bubble, blob, shadow, tris: n };
 }
 let _b; function blobMat() { if (_b) return _b; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 6, 32, 32, 32); q.addColorStop(0, 'rgba(0,0,0,.5)'); q.addColorStop(.6, 'rgba(0,0,0,.28)'); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return _b = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); }
 

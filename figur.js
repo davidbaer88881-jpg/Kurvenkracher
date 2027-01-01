@@ -1,6 +1,6 @@
 // Figuren aus weichen, ineinander fließenden Formen: Grundkörper werden zu einer Fläche verschmolzen (Abstandsfeld -> Netz)
 import * as THREE from 'three';
-import { part, merge } from './world.js?v=35';
+import { part, merge } from './world.js?v=36';
 const H = Math.PI / 2, sph = (r, a = 18, b = 12) => new THREE.SphereGeometry(r, a, b), cyl = (a, b, h, s = 20) => new THREE.CylinderGeometry(a, b, h, s), cone = (r, h, s = 14) => new THREE.ConeGeometry(r, h, s), tor = (r, t, arc = 6.2832, n = 26) => new THREE.TorusGeometry(r, t, 8, n, arc);
 // Formen: { p: Mitte, r: [x,y,z], w: Drehung } oder { p: Anfang, q: Ende, r: [Radius, Radius] }, c: Farbe, k: Weichheit. mal: Farbflecken
 export function knete(F, mal = [], h = .05) {
