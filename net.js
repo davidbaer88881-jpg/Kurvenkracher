@@ -8,7 +8,7 @@ export const MQTTJS = 'https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js
 const RELAYS = () => window.__RELAYS || ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const parse = b => { try { return obj(JSON.parse(b.toString())); } catch { return {}; } };
 // Verbindet mit allen Vermittlern; onMsg(topic, daten, nr), onUp(nr)
-async function relays(subs, onMsg, onUp) {
+export async function relays(subs, onMsg, onUp) {
   const cs = []; try { if (!window.mqtt) await script(MQTTJS); } catch { return cs; }
   RELAYS().forEach((url, nr) => { try {
     const c = window.mqtt.connect(url, { clientId: 'kk' + Math.random().toString(36).slice(2, 14), clean: true, keepalive: 20, reconnectPeriod: 2500, connectTimeout: 8000, queueQoSZero: false });
